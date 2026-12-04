@@ -3,7 +3,7 @@
 - **Öğrenci Numarası:** G221210592
 - **Adı Soyadı:** Belal Alhamid
 - **Ders Grubu:** _(eklenecek)_
-- **GitHub:** _(eklenecek)_
+- **GitHub:** https://github.com/Bilo-afk/G221210592_Web2
 
 ## Proje Hakkında
 

@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="card mx-auto text-center p-4 p-md-5" style="max-width: 560px">
+    <div class="vk-icon-tile rose mx-auto mb-3" style="width:72px;height:72px;font-size:2rem;border-radius:1.25rem">
+        <i class="bi bi-shield-lock"></i>
+    </div>
+    <h1 class="h3">Bu sayfaya erişim yetkiniz yok</h1>
+    <p class="text-muted mb-4">
+        Bu işlem için gerekli role sahip değilsiniz. Farklı bir hesapla giriş yapmayı deneyebilir
+        veya ana sayfaya dönebilirsiniz.
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-success"><i class="bi bi-house me-1"></i>Ana Sayfa</a>
+        <form asp-controller="Hesap" asp-action="Cikis" method="post">
+            <button type="submit" class="btn btn-outline-success">Farklı hesapla giriş yap</button>
+        </form>
+    </div>
+</div>

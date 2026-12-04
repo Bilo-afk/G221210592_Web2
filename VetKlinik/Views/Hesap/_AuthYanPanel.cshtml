@@ -1,0 +1,26 @@
+@model string
+@* Giriş/kayıt sayfalarının sol tarafındaki marka paneli. Model: başlık metni *@
+<div class="vk-auth-side d-flex flex-column">
+    <a class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5" asp-controller="Home" asp-action="Index">
+        <span class="vk-logo" style="background:rgba(255,255,255,.18)"><i class="bi bi-heart-pulse-fill"></i></span> VetKlinik
+    </a>
+    <div class="my-auto pt-5">
+        <h2 class="mb-2">@Model</h2>
+        <p class="mb-0">Evcil dostlarınızın sağlık yolculuğu tek bir hesapta.</p>
+        <ul>
+            <li>
+                <i class="bi bi-calendar2-check"></i>
+                <div><strong>Online randevu</strong><br /><span class="small text-white-50">Sadece müsait saatler, çakışma yok.</span></div>
+            </li>
+            <li>
+                <i class="bi bi-shield-plus"></i>
+                <div><strong>Aşı takvimi</strong><br /><span class="small text-white-50">Yaklaşan dozlar otomatik hatırlatılır.</span></div>
+            </li>
+            <li>
+                <i class="bi bi-clipboard2-pulse"></i>
+                <div><strong>Muayene geçmişi</strong><br /><span class="small text-white-50">Tüm kayıtlar her an elinizin altında.</span></div>
+            </li>
+        </ul>
+    </div>
+    <i class="bi bi-hearts paw"></i>
+</div>

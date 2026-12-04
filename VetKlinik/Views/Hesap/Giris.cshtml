@@ -1,0 +1,71 @@
+@model GirisViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Ortam
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="vk-auth">
+    <div class="row g-0">
+        <div class="col-lg-5 d-none d-lg-block">
+            <partial name="_AuthYanPanel" model="@("Tekrar hoş geldiniz!")" />
+        </div>
+        <div class="col-lg-7">
+            <div class="vk-auth-form">
+                <h1 class="h3 mb-1">Giriş yapın</h1>
+                <p class="text-muted mb-4">Hesabınız yok mu? <a asp-action="Kayit" class="fw-semibold">Ücretsiz üye olun</a></p>
+
+                <form asp-action="Giris" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <div class="input-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@eposta.com" autofocus />
+                        </div>
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <div class="input-icon">
+                            <i class="bi bi-lock"></i>
+                            <input asp-for="Sifre" class="form-control" autocomplete="current-password" placeholder="••••••" />
+                            <button type="button" class="sifre-goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="Sifre"></span>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label"></label>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100">Giriş Yap <i class="bi bi-arrow-right ms-1"></i></button>
+                </form>
+
+                @if (Ortam.IsDevelopment())
+                {
+                    <div class="vk-divider">Geliştirme ortamı · demo hesaplar</div>
+                    <div class="vk-demo">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-success btn-sm demo-hesap" data-email="g221210592@sakarya.edu.tr" data-sifre="sau"><i class="bi bi-person-gear me-1"></i>Admin</button>
+                            <button type="button" class="btn btn-outline-success btn-sm demo-hesap" data-email="ayse.yilmaz@vetklinik.com" data-sifre="vet123"><i class="bi bi-person-badge me-1"></i>Veteriner</button>
+                            <button type="button" class="btn btn-outline-success btn-sm demo-hesap" data-email="uye@vetklinik.com" data-sifre="uye123"><i class="bi bi-person me-1"></i>Üye</button>
+                        </div>
+                        <div class="text-muted mt-2">Bir role tıklayın, bilgiler forma doldurulsun.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $('.demo-hesap').on('click', function () {
+            $('#Email').val($(this).data('email'));
+            $('#Sifre').val($(this).data('sifre'));
+            $('#Sifre').trigger('focus');
+        });
+    </script>
+}

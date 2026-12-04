@@ -1,0 +1,106 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+
+<div class="vk-auth">
+    <div class="row g-0">
+        <div class="col-lg-5 d-none d-lg-block">
+            <partial name="_AuthYanPanel" model="@("Ailemize katılın")" />
+        </div>
+        <div class="col-lg-7">
+            <div class="vk-auth-form">
+                <h1 class="h3 mb-1">Hesap oluşturun</h1>
+                <p class="text-muted mb-4">Zaten üye misiniz? <a asp-action="Giris" class="fw-semibold">Giriş yapın</a></p>
+
+                <form asp-action="Kayit" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <div class="input-icon">
+                                <i class="bi bi-person"></i>
+                                <input asp-for="Ad" class="form-control" autocomplete="given-name" placeholder="Adınız" />
+                            </div>
+                            <span asp-validation-for="Ad"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <div class="input-icon">
+                                <i class="bi bi-person"></i>
+                                <input asp-for="Soyad" class="form-control" autocomplete="family-name" placeholder="Soyadınız" />
+                            </div>
+                            <span asp-validation-for="Soyad"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-icon">
+                                <i class="bi bi-envelope"></i>
+                                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Telefon" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                            <div class="input-icon">
+                                <i class="bi bi-telephone"></i>
+                                <input asp-for="Telefon" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                            </div>
+                            <span asp-validation-for="Telefon"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <div class="input-icon">
+                                <i class="bi bi-lock"></i>
+                                <input asp-for="Sifre" class="form-control" autocomplete="new-password" placeholder="En az 3 karakter" />
+                                <button type="button" class="sifre-goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+                            </div>
+                            <div class="sifre-guc" aria-hidden="true"><div id="sifreGucBar"></div></div>
+                            <div class="small text-muted mt-1" id="sifreGucYazi">&nbsp;</div>
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <div class="input-icon">
+                                <i class="bi bi-lock"></i>
+                                <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" placeholder="Şifrenizi tekrar girin" />
+                                <button type="button" class="sifre-goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+                            </div>
+                            <span asp-validation-for="SifreTekrar"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100 mt-4">Hesabımı Oluştur <i class="bi bi-arrow-right ms-1"></i></button>
+                    <p class="small text-muted text-center mt-3 mb-0">
+                        <i class="bi bi-shield-check"></i> Bilgileriniz yalnızca randevu ve hasta takibi için kullanılır.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Basit şifre gücü göstergesi
+        $('#Sifre').on('input', function () {
+            const s = $(this).val();
+            let puan = 0;
+            if (s.length >= 6) puan++;
+            if (s.length >= 10) puan++;
+            if (/[A-Z]/.test(s) && /[a-z]/.test(s)) puan++;
+            if (/\d/.test(s)) puan++;
+            if (/[^A-Za-z0-9]/.test(s)) puan++;
+            const seviyeler = [
+                { w: '15%', c: '#ef4444', t: 'Çok zayıf' },
+                { w: '35%', c: '#f97316', t: 'Zayıf' },
+                { w: '55%', c: '#f59e0b', t: 'Orta' },
+                { w: '80%', c: '#14b8a6', t: 'İyi' },
+                { w: '100%', c: '#0d9488', t: 'Güçlü' }
+            ];
+            const sv = seviyeler[Math.min(puan, 4)];
+            $('#sifreGucBar').css({ width: s ? sv.w : 0, background: sv.c });
+            $('#sifreGucYazi').html(s ? 'Şifre gücü: <strong>' + sv.t + '</strong>' : '&nbsp;');
+        });
+    </script>
+}
