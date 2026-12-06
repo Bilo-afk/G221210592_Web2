@@ -1,0 +1,119 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var admin = User.IsInRole(Roller.Admin);
+    var uye = User.IsInRole(Roller.Uye);
+    var girisli = User.Identity?.IsAuthenticated == true;
+    var aktifSayi = Model.Count(h => h.Aktif);
+
+    // Hizmet adına göre uygun simge
+    string Ikon(string ad)
+    {
+        var a = ad.ToLower(new System.Globalization.CultureInfo("tr-TR"));
+        if (a.Contains("aşı")) return "bi-shield-plus";
+        if (a.Contains("diş")) return "bi-stars";
+        if (a.Contains("muayene")) return "bi-heart-pulse";
+        if (a.Contains("kan") || a.Contains("tahlil")) return "bi-droplet-half";
+        if (a.Contains("kısır") || a.Contains("ameliyat")) return "bi-bandaid";
+        if (a.Contains("tırnak") || a.Contains("tıraş")) return "bi-scissors";
+        return "bi-clipboard2-pulse";
+    }
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Klinik</div>
+        <h1>Hizmetlerimiz</h1>
+        <p>Her hizmetin süresi ve ücreti net. Randevu alırken süre otomatik hesaplanır.</p>
+    </div>
+    @if (admin)
+    {
+        <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Yeni Hizmet</a>
+    }
+</div>
+
+@if (admin)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card vk-stat"><div class="vk-icon-tile"><i class="bi bi-grid"></i></div><div><div class="deger">@Model.Count</div><div class="etiket">Toplam hizmet</div></div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vk-stat"><div class="vk-icon-tile"><i class="bi bi-check2-circle"></i></div><div><div class="deger">@aktifSayi</div><div class="etiket">Aktif</div></div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vk-stat"><div class="vk-icon-tile amber"><i class="bi bi-cash-stack"></i></div><div><div class="deger">@(Model.Count > 0 ? Model.Average(h => h.Ucret).TL() : "-")</div><div class="etiket">Ortalama ücret</div></div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vk-stat"><div class="vk-icon-tile violet"><i class="bi bi-clock-history"></i></div><div><div class="deger">@(Model.Count > 0 ? $"{Model.Average(h => h.SureDakika):0} dk" : "-")</div><div class="etiket">Ortalama süre</div></div></div>
+        </div>
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card vk-empty-card">
+        <div class="vk-icon-tile"><i class="bi bi-clipboard2-pulse"></i></div>
+        <h2>Henüz hizmet tanımlanmamış</h2>
+        <p>Muayene, aşı, kısırlaştırma gibi hizmetleri süre ve ücretleriyle ekleyin.</p>
+        @if (admin) { <a asp-action="Create" class="btn btn-success">İlk hizmeti ekle</a> }
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var h = Model[i];
+            <div class="col-md-6 col-xl-4">
+                <div class="card vk-service card-hover @(h.Aktif ? "" : "opacity-75")">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="vk-icon-tile @(h.Aktif ? "" : "rose")"><i class="bi @Ikon(h.Ad)"></i></div>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-1">@h.Ad</h3>
+                            @if (!h.Aktif) { <span class="vk-durum IptalEdildi">Pasif</span> }
+                        </div>
+                        @if (admin)
+                        {
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-outline-success btn-icon" title="Düzenle" aria-label="@h.Ad düzenle"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-outline-danger btn-icon" title="Sil" aria-label="@h.Ad sil"><i class="bi bi-trash"></i></a>
+                            </div>
+                        }
+                    </div>
+                    <p>@(h.Aciklama ?? "Açıklama eklenmemiş.")</p>
+                    <div class="mb-3">
+                        @if (h.Veterinerler.Count == 0)
+                        {
+                            <span class="small text-muted"><i class="bi bi-exclamation-circle me-1"></i>Bu hizmeti veren veteriner yok</span>
+                        }
+                        else
+                        {
+                            <div class="small text-muted mb-1">Bu hizmeti verenler</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var v in h.Veterinerler.OrderBy(v => v.Ad))
+                                {
+                                    <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@v.Id" class="vk-chip text-decoration-none">@v.AdSoyad</a>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <span class="vk-chip"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                            <span class="vk-price ms-2">@h.Ucret.TL()</span>
+                        </div>
+                        @if (uye && h.Aktif && h.Veterinerler.Count > 0)
+                        {
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id" class="btn btn-success btn-sm">Randevu Al</a>
+                        }
+                        else if (!girisli && h.Aktif)
+                        {
+                            <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-success btn-sm" title="Randevu almak için giriş yapın">Randevu Al <i class="bi bi-arrow-right"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

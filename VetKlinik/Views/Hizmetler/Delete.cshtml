@@ -1,0 +1,25 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="card vk-form-card" style="max-width: 560px">
+    <div class="card-body text-center">
+        <div class="vk-icon-tile rose mx-auto mb-3" style="width:64px;height:64px;font-size:1.7rem"><i class="bi bi-trash"></i></div>
+        <h1 class="h4">@(randevuSayisi > 0 ? "Hizmet pasife alınacak" : "Hizmet silinsin mi?")</h1>
+        <p class="text-muted"><strong class="text-body">@Model.Ad</strong> · @Model.SureDakika dk · @Model.Ucret.TL()</p>
+        @if (randevuSayisi > 0)
+        {
+            <div class="alert alert-warning text-start small">
+                Bu hizmete ait <strong>@randevuSayisi randevu</strong> var. Geçmiş kayıtların bozulmaması için hizmet silinmez,
+                <strong>pasif</strong> yapılır ve yeni randevu alınamaz.
+            </div>
+        }
+        <form asp-action="Delete" method="post" class="d-flex justify-content-center gap-2 mt-3">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">@(randevuSayisi > 0 ? "Pasife Al" : "Evet, Sil")</button>
+            <a asp-action="Index" class="btn btn-outline-success">Vazgeç</a>
+        </form>
+    </div>
+</div>

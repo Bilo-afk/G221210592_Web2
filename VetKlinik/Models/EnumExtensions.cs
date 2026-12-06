@@ -26,5 +26,27 @@ public static class EnumExtensions
 
     public static string GunAdi(this DayOfWeek gun) => Tr.DateTimeFormat.GetDayName(gun);
 
+    public static string KisaGunAdi(this DayOfWeek gun) => Tr.DateTimeFormat.GetAbbreviatedDayName(gun);
+
+    /// <summary>Türkiye'deki sırayla haftanın günleri (Pazartesi → Pazar).</summary>
+    public static readonly DayOfWeek[] HaftaGunleri =
+    {
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    };
+
+    /// <summary>Hayvan türüne göre gösterilecek emoji (kartlarda tür simgesi olarak).</summary>
+    public static string TurEmoji(string? tur) => (tur ?? "").Trim().ToLower(Tr) switch
+    {
+        "kedi" => "🐱",
+        "köpek" => "🐶",
+        "kuş" => "🐦",
+        "balık" => "🐟",
+        "tavşan" => "🐰",
+        "hamster" => "🐹",
+        "sürüngen" or "kaplumbağa" => "🐢",
+        _ => "🐾"
+    };
+
     public static string TL(this decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 }

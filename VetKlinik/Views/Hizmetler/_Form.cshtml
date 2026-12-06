@@ -1,0 +1,40 @@
+@model Hizmet
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Ör. Genel Muayene" />
+        <span asp-validation-for="Ad"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Aciklama" class="form-label"></label>
+        <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Hizmetin kısa açıklaması (en fazla 500 karakter)"></textarea>
+        <span asp-validation-for="Aciklama"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="SureDakika" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-clock"></i></span>
+            <input asp-for="SureDakika" type="number" min="5" max="480" step="5" class="form-control" />
+            <span class="input-group-text">dk</span>
+        </div>
+        <div class="form-text">Randevu bitiş saati bu süreyle hesaplanır.</div>
+        <span asp-validation-for="SureDakika"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Ucret" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-cash"></i></span>
+            <input asp-for="Ucret" type="number" min="0" step="0.01" class="form-control" />
+            <span class="input-group-text">₺</span>
+        </div>
+        <span asp-validation-for="Ucret"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Aktif" class="form-check-label">Aktif <span class="text-muted">(üyeler bu hizmet için randevu alabilir)</span></label>
+        </div>
+    </div>
+</div>
