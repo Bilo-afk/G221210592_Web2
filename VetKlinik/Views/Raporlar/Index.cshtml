@@ -1,0 +1,162 @@
+@{
+    ViewData["Title"] = "Raporlar";
+    var yil = DateTime.Today.Year;
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Yönetim paneli</div>
+        <h1>Raporlar</h1>
+        <p>Tüm veriler REST API'den (LINQ sorguları, DTO) canlı olarak çekilir.</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <label for="yilSecimi" class="small text-muted text-nowrap">Yıl</label>
+        <select id="yilSecimi" class="form-select form-select-sm" style="width:6.5rem">
+            @for (var y = yil; y >= yil - 2; y--) { <option value="@y">@y</option> }
+        </select>
+        <button type="button" id="yenile" class="btn btn-outline-success btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Yenile</button>
+    </div>
+</div>
+
+<div id="raporHata" class="alert alert-danger d-none" role="alert"></div>
+
+@* ---- KPI kartları (GET /api/raporlar/ozet) ---- *@
+<div class="row g-3 mb-4" id="kpiler">
+    @foreach (var (id, etiket, ikon, renk) in new[] {
+        ("toplamRandevu", "Toplam randevu", "bi-calendar3", ""),
+        ("bekleyenRandevu", "Onay bekleyen", "bi-hourglass-split", "amber"),
+        ("bugunkuRandevu", "Bugünkü randevu", "bi-calendar-day", "violet"),
+        ("tamamlananCiro", "Tamamlanan ciro", "bi-cash-stack", ""),
+        ("hayvanSayisi", "Kayıtlı hayvan", "bi-hearts", "rose"),
+        ("uyeSayisi", "Üye", "bi-people", "violet"),
+        ("veterinerSayisi", "Aktif veteriner", "bi-person-badge", ""),
+        ("hizmetSayisi", "Aktif hizmet", "bi-clipboard2-pulse", "amber") })
+    {
+        <div class="col-6 col-md-3">
+            <div class="card vk-stat"><div class="vk-icon-tile @renk"><i class="bi @ikon"></i></div><div><div class="deger" data-kpi="@id"><span class="placeholder col-6"></span></div><div class="etiket">@etiket</div></div></div>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card vk-chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="mb-0">Aylık randevu sayısı</h2>
+                <code class="vk-endpoint">GET /api/raporlar/aylik?yil=</code>
+            </div>
+            <div class="vk-chart-wrap"><canvas id="aylikGrafik" role="img" aria-label="Aylara göre randevu sayısı"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card vk-chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="mb-0">Durum dağılımı</h2>
+                <code class="vk-endpoint">/ozet</code>
+            </div>
+            <div id="durumListesi" class="d-grid gap-3 pt-2"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card vk-chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="mb-0">Aylık ciro (tamamlanan randevular, ₺)</h2>
+                <code class="vk-endpoint">GET /api/raporlar/aylik?yil=</code>
+            </div>
+            <div class="vk-chart-wrap"><canvas id="ciroGrafik" role="img" aria-label="Aylara göre ciro"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card vk-chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="mb-0">Hayvan türleri</h2>
+                <code class="vk-endpoint">/tur-dagilimi</code>
+            </div>
+            <div class="vk-chart-wrap"><canvas id="turGrafik" role="img" aria-label="Türlere göre hayvan sayısı"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="card vk-table-card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h6 fw-bold mb-0">Veteriner performansı</h2>
+                <code class="vk-endpoint">/veteriner-performans</code>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Veteriner</th><th class="text-end">Randevu</th><th style="width:28%">Tamamlanma</th><th class="text-end">Bekleyen</th><th class="text-end">Ciro</th></tr></thead>
+                    <tbody id="vetTablo"><tr><td colspan="5" class="text-muted small">Yükleniyor...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card vk-table-card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h6 fw-bold mb-0">Hizmet istatistikleri</h2>
+                <code class="vk-endpoint">/hizmet-istatistik</code>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Hizmet</th><th class="text-end">Talep</th><th class="text-end">Günlük ort.</th><th class="text-end">Ciro</th></tr></thead>
+                    <tbody id="hizmetTablo"><tr><td colspan="4" class="text-muted small">Yükleniyor...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card vk-table-card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h6 fw-bold mb-0">Yaklaşan / geciken aşılar (30 gün)</h2>
+                <code class="vk-endpoint">/yaklasan-asilar?gun=30</code>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Hayvan</th><th>Sahibi</th><th>Aşı</th><th>Sonraki doz</th><th>Durum</th></tr></thead>
+                    <tbody id="asiTablo"><tr><td colspan="5" class="text-muted small">Yükleniyor...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-braces text-success me-1"></i>REST API uç noktaları</h2>
+                <p class="small text-muted">JSON döndürür. <code>/api/raporlar/*</code> uçları yalnızca Admin rolüne açıktır; diğerleri herkese açıktır.</p>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    @foreach (var (url, aciklama) in new[] {
+                        ("/api/hizmetler", "Aktif hizmetler"),
+                        ("/api/veterinerler?hizmetId=1", "Hizmete göre veterinerler"),
+                        ($"/api/veterinerler/1/musait-saatler?hizmetId=1&tarih={DateTime.Today.AddDays(1):yyyy-MM-dd}", "Boş saatler"),
+                        ("/api/raporlar/ozet", "Genel özet"),
+                        ("/api/raporlar/veteriner-performans", "Veteriner performansı"),
+                        ("/api/raporlar/hizmet-istatistik", "Hizmet istatistikleri"),
+                        ($"/api/raporlar/aylik?yil={yil}", "Aylık randevu / ciro"),
+                        ("/api/raporlar/tur-dagilimi", "Tür dağılımı"),
+                        ("/api/raporlar/yaklasan-asilar?gun=30", "Yaklaşan aşılar"),
+                        ("/api/raporlar/randevular?durum=Bekliyor", "Filtreli randevu listesi") })
+                    {
+                        <li>
+                            <div class="text-muted mb-1">@aciklama</div>
+                            <a href="@url" target="_blank" rel="noopener"><code class="vk-endpoint d-inline-block text-break">GET @url</code></a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+            integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+    <script src="~/js/raporlar.js" asp-append-version="true"></script>
+}

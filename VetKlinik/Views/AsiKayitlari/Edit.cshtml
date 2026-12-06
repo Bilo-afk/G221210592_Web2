@@ -1,0 +1,30 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+    var hayvan = (Hayvan)ViewBag.Hayvan;
+}
+
+<div class="card vk-form-card" style="max-width: 680px">
+    <div class="card-body">
+        <div class="vk-form-head">
+            <div class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(hayvan.Tur)</div>
+            <div>
+                <h1 class="h4 mb-0">Aşı Kaydı Düzenle</h1>
+                <div class="text-muted small"><i class="bi bi-pencil me-1"></i>@hayvan.Ad · @hayvan.Tur</div>
+            </div>
+        </div>
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_Form" model="Model" />
+            <div class="vk-form-actions">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Kaydet</button>
+                <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-outline-success">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/asi-form.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,95 @@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var gun = (int)ViewBag.Gun;
+    var bugun = (DateOnly)ViewBag.Bugun;
+    var tumunuGorur = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var randevuAlabilir = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+    var geciken = Model.Count(a => a.SonrakiDozTarihi < bugun);
+    var buHafta = Model.Count(a => a.SonrakiDozTarihi >= bugun && a.SonrakiDozTarihi <= bugun.AddDays(7));
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Koruyucu hekimlik</div>
+        <h1>Aşı Takvimi</h1>
+        <p>Önümüzdeki <strong>@gun gün</strong> içinde dozu gelen ve dozu geciken aşılar.</p>
+    </div>
+    <nav class="vk-tabs" aria-label="Zaman aralığı">
+        @foreach (var g in new[] { 7, 30, 90, 365 })
+        {
+            <a asp-action="Index" asp-route-gun="@g" class="@(g == gun ? "active" : "")">@(g == 365 ? "1 yıl" : $"{g} gün")</a>
+        }
+    </nav>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card vk-stat"><div class="vk-icon-tile rose"><i class="bi bi-exclamation-triangle"></i></div><div><div class="deger">@geciken</div><div class="etiket">Dozu geciken</div></div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card vk-stat"><div class="vk-icon-tile amber"><i class="bi bi-alarm"></i></div><div><div class="deger">@buHafta</div><div class="etiket">7 gün içinde</div></div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card vk-stat"><div class="vk-icon-tile"><i class="bi bi-calendar2-check"></i></div><div><div class="deger">@Model.Count</div><div class="etiket">Toplam (@gun gün)</div></div></div>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card vk-empty-card">
+        <div class="vk-icon-tile"><i class="bi bi-shield-check"></i></div>
+        <h2>Her şey yolunda</h2>
+        <p>Bu aralıkta dozu gelen veya geciken aşı yok.</p>
+    </div>
+}
+else
+{
+    <div class="card vk-table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Hayvan</th>
+                        @if (tumunuGorur) { <th>Sahibi</th> }
+                        <th>Aşı</th>
+                        <th>Son uygulama</th>
+                        <th>Sonraki doz</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        var kalan = a.SonrakiDozTarihi!.Value.DayNumber - bugun.DayNumber;
+                        var sinif = kalan < 0 ? "Reddedildi" : kalan <= 7 ? "Bekliyor" : "Onaylandi";
+                        <tr>
+                            <td>
+                                <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@a.HayvanId" class="d-flex align-items-center gap-2 text-decoration-none text-body">
+                                    <span class="vk-pet-icon" style="width:36px;height:36px;font-size:1.05rem" aria-hidden="true">@EnumExtensions.TurEmoji(a.Hayvan?.Tur)</span>
+                                    <span><span class="fw-semibold d-block">@a.Hayvan?.Ad</span><span class="small text-muted">@a.Hayvan?.Tur</span></span>
+                                </a>
+                            </td>
+                            @if (tumunuGorur)
+                            {
+                                <td class="small">@a.Hayvan?.Sahip?.AdSoyad<div class="text-muted">@a.Hayvan?.Sahip?.PhoneNumber</div></td>
+                            }
+                            <td class="fw-semibold">@a.AsiAdi</td>
+                            <td class="small text-muted">@a.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="fw-semibold">@a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</td>
+                            <td><span class="vk-durum @sinif">@(kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün kaldı")</span></td>
+                            <td class="text-end text-nowrap">
+                                @if (randevuAlabilir)
+                                {
+                                    <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@a.HayvanId" class="btn btn-sm btn-success">Randevu Al</a>
+                                }
+                                <a asp-action="Create" asp-route-hayvanId="@a.HayvanId" class="btn btn-sm btn-outline-success" title="Yapılan yeni dozu kaydet"><i class="bi bi-plus-lg"></i> Doz</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

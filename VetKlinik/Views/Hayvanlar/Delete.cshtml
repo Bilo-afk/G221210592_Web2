@@ -1,0 +1,31 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvan Sil";
+    var aktifRandevu = (int)ViewBag.AktifRandevuSayisi;
+}
+
+<div class="card vk-form-card" style="max-width: 560px">
+    <div class="card-body text-center">
+        <div class="vk-pet-icon lg" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+        <h1 class="h4">@(aktifRandevu > 0 ? $"{Model.Ad} şu an silinemez" : $"{Model.Ad} silinsin mi?")</h1>
+        <p class="text-muted">@Model.Tur@(string.IsNullOrEmpty(Model.Irk) ? "" : " · " + Model.Irk) · Sahibi: @Model.Sahip?.AdSoyad</p>
+        @if (aktifRandevu > 0)
+        {
+            <div class="alert alert-warning text-start small">
+                @Model.Ad için <strong>@aktifRandevu bekleyen/onaylı randevu</strong> var. Silmeden önce bu randevuları iptal ediniz.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-success mt-2">Geri Dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger text-start small">
+                Kayıt, tüm <strong>aşı geçmişi</strong> ve <strong>geçmiş randevularıyla</strong> birlikte kalıcı olarak silinir. Bu işlem geri alınamaz.
+            </div>
+            <form asp-action="Delete" method="post" class="d-flex justify-content-center gap-2 mt-3">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-success">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

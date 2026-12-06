@@ -1,0 +1,159 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var admin = User.IsInRole(Roller.Admin);
+    var randevular = ViewBag.YaklasanRandevular as List<Randevu>;
+    var bugun = DateTime.Today.DayOfWeek;
+    var haftalikDakika = Model.CalismaSaatleri.Sum(c => (c.BitisSaati - c.BaslangicSaati).TotalMinutes);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Veterinerler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.AdSoyad</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card vk-profile mb-4">
+            <span class="vk-avatar">@(Model.Ad[..1])@(Model.Soyad[..1])</span>
+            <h1>Vet. Hek. @Model.AdSoyad</h1>
+            <div class="text-muted mb-2">@Model.UzmanlikAlani</div>
+            <div class="mb-3">
+                @if (Model.Aktif) { <span class="vk-durum Onaylandi">Aktif</span> } else { <span class="vk-durum IptalEdildi">Pasif</span> }
+            </div>
+            <dl class="vk-info text-start mb-3">
+                <dt><i class="bi bi-telephone me-1"></i>Telefon</dt><dd>@(Model.Telefon ?? "-")</dd>
+                <dt><i class="bi bi-envelope me-1"></i>E-posta</dt><dd class="text-break">@(Model.Email ?? "-")</dd>
+                <dt><i class="bi bi-clock me-1"></i>Haftalık</dt><dd>@((haftalikDakika / 60).ToString("0.#")) saat</dd>
+                @if (admin)
+                {
+                    <dt><i class="bi bi-key me-1"></i>Giriş hesabı</dt>
+                    <dd>@(Model.Kullanici?.Email ?? "Yok")</dd>
+                }
+            </dl>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @if (User.IsInRole(Roller.Uye) && Model.Aktif)
+                {
+                    <a asp-controller="Randevular" asp-action="Create" asp-route-veterinerId="@Model.Id" class="btn btn-success"><i class="bi bi-calendar-plus me-1"></i>Randevu Al</a>
+                }
+                @if (admin)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</a>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-clipboard2-pulse text-success me-1"></i>Verdiği Hizmetler</h2>
+                @if (Model.Hizmetler.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Hizmet atanmamış.</p>
+                }
+                <ul class="list-unstyled mb-0">
+                    @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom @(h.Aktif ? "" : "text-muted")">
+                            <span class="fw-semibold">@h.Ad @if (!h.Aktif) { <span class="small">(pasif)</span> }</span>
+                            <span class="small text-nowrap"><span class="vk-chip">@h.SureDakika dk</span> <strong>@h.Ucret.TL()</strong></span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar-week text-success me-1"></i>Çalışma Saatleri (Müsaitlik)</h2>
+                    <span class="small text-muted">Randevular bu aralıklarda 15 dk adımlarla verilir</span>
+                </div>
+                <div class="vk-week">
+                    @foreach (var gun in EnumExtensions.HaftaGunleri)
+                    {
+                        var saatler = Model.CalismaSaatleri.Where(c => c.Gun == gun).OrderBy(c => c.BaslangicSaati).ToList();
+                        <div class="gun @(gun == bugun ? "bugun" : "")">
+                            <strong>@gun.GunAdi() @if (gun == bugun) { <span class="small text-success">· bugün</span> }</strong>
+                            <div>
+                                @if (saatler.Count == 0) { <span class="text-muted small">Kapalı</span> }
+                                @foreach (var s in saatler)
+                                {
+                                    <span class="saat">
+                                        <i class="bi bi-clock"></i>@s.BaslangicSaati.ToString("HH:mm") – @s.BitisSaati.ToString("HH:mm")
+                                        @if (admin)
+                                        {
+                                            <form asp-action="CalismaSaatiSil" asp-route-id="@s.Id" method="post" class="d-inline" data-onay="Bu çalışma saatini silmek istiyor musunuz?">
+                                                <button type="submit" class="btn btn-link btn-sm p-0 text-danger lh-1" title="Sil" aria-label="Çalışma saatini sil"><i class="bi bi-x-circle"></i></button>
+                                            </form>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (admin)
+                {
+                    <form asp-action="CalismaSaatiEkle" method="post" class="row g-2 align-items-end mt-3 pt-3 border-top">
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <div class="col-sm-4">
+                            <label class="form-label small" for="gun">Gün</label>
+                            <select name="gun" id="gun" class="form-select">
+                                @foreach (var gun in EnumExtensions.HaftaGunleri)
+                                {
+                                    <option value="@((int)gun)">@gun.GunAdi()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label small" for="baslangicSaati">Başlangıç</label>
+                            <input type="time" name="baslangicSaati" id="baslangicSaati" value="09:00" step="900" class="form-control" required />
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label small" for="bitisSaati">Bitiş</label>
+                            <input type="time" name="bitisSaati" id="bitisSaati" value="17:00" step="900" class="form-control" required />
+                        </div>
+                        <div class="col-sm-2">
+                            <button type="submit" class="btn btn-success w-100"><i class="bi bi-plus-lg"></i> Ekle</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (randevular != null)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-calendar-event text-success me-1"></i>Yaklaşan Randevular</h2>
+                    @if (randevular.Count == 0)
+                    {
+                        <p class="text-muted small mb-0">Yaklaşan randevu yok.</p>
+                    }
+                    <div class="list-group list-group-flush">
+                        @foreach (var r in randevular)
+                        {
+                            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="list-group-item list-group-item-action d-flex align-items-center gap-3 px-0">
+                                <div class="text-center" style="min-width:56px">
+                                    <div class="fw-bold">@r.BaslangicZamani.ToString("dd MMM")</div>
+                                    <div class="small text-muted">@r.BaslangicZamani.ToString("HH:mm")</div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">@r.Hayvan?.Ad</div>
+                                    <div class="small text-muted">@r.Hizmet?.Ad</div>
+                                </div>
+                                <span class="vk-durum @r.Durum">@r.Durum.Goster()</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

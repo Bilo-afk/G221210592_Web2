@@ -1,0 +1,39 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvan Ekle";
+    var sahipler = ViewBag.Sahipler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+}
+
+<div class="card vk-form-card">
+    <div class="card-body">
+        <div class="vk-form-head">
+            <div class="vk-pet-icon" aria-hidden="true">🐾</div>
+            <div>
+                <h1 class="h4 mb-0">Evcil Hayvan Ekle</h1>
+                <div class="text-muted small">Bilgiler randevu ve aşı takibinde veterinerinize yardımcı olur.</div>
+            </div>
+        </div>
+        <form asp-action="Create" method="post">
+            @if (sahipler != null)
+            {
+                <div class="mb-3 p-3 rounded-3" style="background:var(--vk-brand-50);border:1px solid var(--vk-brand-light)">
+                    <label class="form-label" for="sahipId"><i class="bi bi-person me-1"></i>Sahibi (Üye)</label>
+                    <select name="sahipId" id="sahipId" asp-items="sahipler" class="form-select" required>
+                        <option value="">-- Üye seçiniz --</option>
+                    </select>
+                    <span class="field-validation-error">@Html.ValidationMessage("sahipId")</span>
+                </div>
+            }
+            <partial name="_Form" model="Model" />
+            <div class="vk-form-actions">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-success">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/hayvan-form.js" asp-append-version="true"></script>
+}

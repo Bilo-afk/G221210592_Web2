@@ -1,0 +1,81 @@
+@model VeterinerFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<h2 class="h6 fw-bold text-uppercase text-muted small mb-3">Kişisel bilgiler</h2>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <label asp-for="Veteriner.Ad" class="form-label"></label>
+        <input asp-for="Veteriner.Ad" class="form-control" />
+        <span asp-validation-for="Veteriner.Ad"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Veteriner.Soyad" class="form-label"></label>
+        <input asp-for="Veteriner.Soyad" class="form-control" />
+        <span asp-validation-for="Veteriner.Soyad"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Veteriner.UzmanlikAlani" class="form-label"></label>
+        <input asp-for="Veteriner.UzmanlikAlani" class="form-control" list="uzmanliklar" placeholder="Listeden seçin veya yazın" />
+        <datalist id="uzmanliklar">
+            <option value="İç Hastalıkları"></option>
+            <option value="Cerrahi"></option>
+            <option value="Koruyucu Hekimlik ve Aşılama"></option>
+            <option value="Dermatoloji"></option>
+            <option value="Diş Hekimliği"></option>
+            <option value="Egzotik Hayvanlar"></option>
+        </datalist>
+        <span asp-validation-for="Veteriner.UzmanlikAlani"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Veteriner.Telefon" class="form-label"></label>
+        <div class="input-icon"><i class="bi bi-telephone"></i><input asp-for="Veteriner.Telefon" class="form-control" placeholder="05xx xxx xx xx" /></div>
+        <span asp-validation-for="Veteriner.Telefon"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Veteriner.Email" class="form-label"></label>
+        <div class="input-icon"><i class="bi bi-envelope"></i><input asp-for="Veteriner.Email" class="form-control" placeholder="ad.soyad@vetklinik.com" /></div>
+        <span asp-validation-for="Veteriner.Email"></span>
+    </div>
+</div>
+
+<h2 class="h6 fw-bold text-uppercase text-muted small mb-3">Verdiği hizmetler</h2>
+<div class="row g-2 mb-4">
+    @foreach (var h in Model.TumHizmetler)
+    {
+        <div class="col-sm-6">
+            <label class="vk-choice">
+                <input type="checkbox" name="SeciliHizmetIdler" value="@h.Id" @(Model.SeciliHizmetIdler.Contains(h.Id) ? "checked" : "") />
+                <span class="icerik">
+                    <i class="bi bi-check2-square fs-5 text-success"></i>
+                    <span>
+                        <span class="baslik d-block">@h.Ad</span>
+                        <span class="alt">@h.SureDakika dk · @h.Ucret.TL()</span>
+                    </span>
+                </span>
+            </label>
+        </div>
+    }
+</div>
+
+@if (!Model.HesabiVar)
+{
+    <div class="p-3 rounded-3 mb-3" style="background:var(--vk-brand-50);border:1px solid var(--vk-brand-light)">
+        <label asp-for="HesapSifresi" class="form-label"><i class="bi bi-key me-1"></i>Giriş Hesabı Şifresi <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+        <input asp-for="HesapSifresi" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="HesapSifresi"></span>
+        <div class="form-text">
+            Doldurulursa veteriner, yukarıdaki e-posta ve bu şifreyle <strong>Veteriner</strong> rolünde giriş yapıp
+            kendi randevularını onaylayabilir veya reddedebilir.
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-success small"><i class="bi bi-person-check me-1"></i>Bu veterinerin giriş hesabı var.</div>
+}
+
+<div class="form-check form-switch">
+    <input asp-for="Veteriner.Aktif" class="form-check-input" role="switch" />
+    <label asp-for="Veteriner.Aktif" class="form-check-label">Aktif <span class="text-muted">(üyeler randevu alabilir)</span></label>
+</div>

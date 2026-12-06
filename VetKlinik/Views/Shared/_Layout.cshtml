@@ -47,6 +47,10 @@
                             <li class="nav-item"><a class="nav-link @Aktif("Randevular")" asp-controller="Randevular" asp-action="Index">@(uye && !admin ? "Randevularım" : "Randevular")</a></li>
                             <li class="nav-item"><a class="nav-link @Aktif("AsiKayitlari")" asp-controller="AsiKayitlari" asp-action="Index">Aşı Takvimi</a></li>
                         }
+                        @if (admin || User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item"><a class="nav-link @Aktif("RandevuYonetimi")" asp-controller="RandevuYonetimi" asp-action="Index">Onaylar</a></li>
+                        }
                         @if (admin)
                         {
                             <li class="nav-item"><a class="nav-link @Aktif("Raporlar")" asp-controller="Raporlar" asp-action="Index">Raporlar</a></li>

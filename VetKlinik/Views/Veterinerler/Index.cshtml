@@ -1,0 +1,86 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+    var admin = User.IsInRole(Roller.Admin);
+    var uye = User.IsInRole(Roller.Uye);
+    var bugun = DateTime.Today.DayOfWeek;
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Ekibimiz</div>
+        <h1>Veteriner Hekimler</h1>
+        <p>Uzmanlık alanlarını ve haftalık çalışma günlerini inceleyip uygun hekimden randevu alın.</p>
+    </div>
+    @if (admin)
+    {
+        <a asp-action="Create" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Yeni Veteriner</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card vk-empty-card">
+        <div class="vk-icon-tile"><i class="bi bi-person-badge"></i></div>
+        <h2>Henüz veteriner eklenmemiş</h2>
+        <p>Veteriner ekleyip verdiği hizmetleri ve çalışma saatlerini tanımlayın.</p>
+        @if (admin) { <a asp-action="Create" class="btn btn-success">İlk veterineri ekle</a> }
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var v in Model)
+        {
+            var calisiyorBugun = v.CalismaSaatleri.Any(c => c.Gun == bugun);
+            <div class="col-md-6 col-xl-4">
+                <div class="card vk-vet card-hover text-start d-flex flex-column @(v.Aktif ? "" : "opacity-75")">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="vk-avatar m-0" style="width:56px;height:56px;font-size:1.1rem">@(v.Ad[..1])@(v.Soyad[..1])</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="mb-0">@v.AdSoyad</h3>
+                            <div class="small text-muted">Vet. Hek. · @v.UzmanlikAlani</div>
+                        </div>
+                        @if (!v.Aktif)
+                        {
+                            <span class="vk-durum IptalEdildi">Pasif</span>
+                        }
+                        else if (calisiyorBugun)
+                        {
+                            <span class="vk-durum Onaylandi" title="Bugün çalışıyor">Bugün</span>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @if (v.Hizmetler.Count == 0) { <span class="small text-muted">Hizmet atanmamış</span> }
+                        @foreach (var h in v.Hizmetler.OrderBy(h => h.Ad))
+                        {
+                            <span class="vk-chip">@h.Ad</span>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-1 mb-3" aria-label="Çalışma günleri">
+                        @foreach (var g in EnumExtensions.HaftaGunleri)
+                        {
+                            var acik = v.CalismaSaatleri.Any(c => c.Gun == g);
+                            <span class="vk-gun-nokta @(acik ? "acik" : "")" title="@g.GunAdi()@(acik ? "" : " (kapalı)")">@g.KisaGunAdi()</span>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto pt-3 border-top">
+                        <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-success">Profili Gör</a>
+                        @if (uye && v.Aktif)
+                        {
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-veterinerId="@v.Id" class="btn btn-sm btn-success">Randevu Al</a>
+                        }
+                        @if (admin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-outline-success btn-icon btn-sm ms-auto" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-outline-danger btn-icon btn-sm" title="Sil" aria-label="Sil"><i class="bi bi-trash"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

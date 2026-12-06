@@ -72,8 +72,8 @@ public class HesapController : Controller
 
         await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
         await _signInManager.SignInAsync(kullanici, isPersistent: false);
-        TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}! Hesabınız oluşturuldu.";
-        return RedirectToAction("Index", "Home");
+        TempData["Basari"] = $"Hoş geldiniz {kullanici.Ad}! Şimdi evcil hayvanınızı ekleyip randevu alabilirsiniz.";
+        return RedirectToAction("Create", "Hayvanlar");
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize]

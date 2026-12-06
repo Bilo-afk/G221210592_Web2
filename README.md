@@ -7,25 +7,29 @@
 
 ## Proje Hakkında
 
-Bu proje, Sakarya Üniversitesi Web Programlama dersi kapsamında ASP.NET Core MVC (.NET 10) ile geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
+Sakarya Üniversitesi Web Programlama dersi kapsamında ASP.NET Core MVC (.NET 10) ile geliştirilen
+**Veteriner Kliniği Randevu ve Hasta Takip Sistemi**.
 
-Sistemde:
-- Klinik hizmetleri (muayene, aşı, kısırlaştırma, diş temizliği vb.), süre ve ücretleri tanımlanır.
-- Veteriner hekimler, uzmanlık alanları ve müsaitlik saatleri yönetilir.
-- Hayvan sahipleri üye olup birden fazla evcil hayvan kaydedebilir, aşı geçmişini takip edebilir.
-- Randevular çakışma kontrolü ile alınır ve "Bekliyor" durumunda oluşturulup onaylanır/reddedilir.
-- REST API (LINQ, DTO) ile raporlama yapılır.
-- MCP (Model Context Protocol) sunucusu ile yapay zekâ asistanları uygulamanın işlevlerini araç olarak çağırabilir.
+- Klinik **hizmetleri** (muayene, aşı, kısırlaştırma, diş temizliği vb.) **süre** ve **ücret** bilgisiyle tanımlanır.
+- **Veteriner hekimler**, uzmanlık alanları, verdikleri hizmetler ve haftalık **çalışma saatleri (müsaitlik)** yönetilir.
+- **Üyeler** (hayvan sahipleri) birden fazla **evcil hayvan** kaydeder; her hayvanın **aşı geçmişi** ve muayene geçmişi tutulur.
+- **Randevu** alınırken veterinerin mesai saatleri ve **çakışma kontrolü** yapılır; randevu **"Bekliyor"** durumunda oluşur,
+  veteriner/admin tarafından **onaylanır** veya **reddedilir**.
+- **REST API** (LINQ sorguları, DTO) ile raporlama yapılır; rapor ekranı bu API'yi jQuery + Chart.js ile kullanır.
+- **MCP sunucusu** sayesinde yapay zekâ asistanları (Claude vb.) uygulamanın işlevlerini araç olarak çağırabilir.
 
 ## Kullanılan Teknolojiler
 
-- ASP.NET Core MVC (.NET 10), C#
-- Entity Framework Core (Code First, Migration), SQLite, LINQ
-- ASP.NET Core Identity (Admin, Veteriner, Üye rolleri)
-- ModelContextProtocol.AspNetCore
-- Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
+| Alan | Teknoloji |
+|---|---|
+| Sunucu | ASP.NET Core MVC (.NET 10), C# |
+| Veritabanı | Entity Framework Core 10 (Code First + Migration), SQLite, LINQ |
+| Kimlik | ASP.NET Core Identity — roller: **Admin**, **Veteriner**, **Uye** |
+| Arayüz | Bootstrap 5, Bootstrap Icons, HTML5, CSS3, JavaScript, jQuery, jQuery Validation |
+| Grafik | Chart.js |
+| Yapay zekâ | ModelContextProtocol.AspNetCore (MCP sunucusu, HTTP) |
 
-## Kurulum
+## Kurulum ve Çalıştırma
 
 ```bash
 cd VetKlinik
@@ -33,6 +37,135 @@ dotnet restore
 dotnet run
 ```
 
-## Rapor
+Uygulama `http://localhost:8080` adresinde açılır. İlk çalıştırmada veritabanı (`vetklinik.db`) migration ile
+oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel araç: `dotnet tool restore` → `dotnet ef ...`.
 
-_(Veritabanı modeli, ekran görüntüleri, REST API uçları ve MCP araçları proje ilerledikçe eklenecektir.)_
+### Hazır hesaplar
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| Admin | g221210592@sakarya.edu.tr | sau |
+| Veteriner | ayse.yilmaz@vetklinik.com | vet123 |
+| Veteriner | mehmet.demir@vetklinik.com | vet123 |
+| Üye | uye@vetklinik.com | uye123 |
+
+## Roller ve Yetkiler
+
+| İşlem | Ziyaretçi | Üye | Veteriner | Admin |
+|---|:-:|:-:|:-:|:-:|
+| Hizmet ve veterinerleri görme | ✓ | ✓ | ✓ | ✓ |
+| Hizmet / veteriner / çalışma saati yönetimi | | | | ✓ |
+| Kendi hayvanlarını ekleme, düzenleme | | ✓ | | ✓ (tümü) |
+| Aşı kaydı ekleme | | ✓ (kendi) | ✓ | ✓ |
+| Randevu alma | | ✓ | | ✓ |
+| Randevu onaylama / reddetme / tamamlama | | | ✓ (kendi) | ✓ |
+| Randevu iptali | | ✓ (başlamadan önce) | ✓ | ✓ |
+| Raporlar ve rapor API'si | | | | ✓ |
+
+## Veritabanı Modeli
+
+```
+Kullanici (IdentityUser) 1 ──< Hayvan 1 ──< AsiKaydi >── 0..1 Veteriner
+                                  │
+                                  └──< Randevu >── 1 Veteriner
+                                          │
+                                          └── 1 Hizmet
+
+Veteriner >──< Hizmet          (çoka-çok: VeterinerHizmetleri)
+Veteriner 1 ──< CalismaSaati   (gün + başlangıç/bitiş saati)
+Veteriner 0..1 ── 1 Kullanici  (Veteriner rolündeki giriş hesabı)
+```
+
+| Tablo | Önemli alanlar |
+|---|---|
+| Hizmetler | Ad, Aciklama, SureDakika, Ucret, Aktif |
+| Veterinerler | Ad, Soyad, UzmanlikAlani, Telefon, Email, KullaniciId, Aktif |
+| CalismaSaatleri | VeterinerId, Gun, BaslangicSaati, BitisSaati |
+| Hayvanlar | Ad, Tur, Irk, Cinsiyet, DogumTarihi, Kilo, Notlar, SahipId |
+| AsiKayitlari | HayvanId, AsiAdi, UygulamaTarihi, SonrakiDozTarihi, VeterinerId |
+| Randevular | HayvanId, VeterinerId, HizmetId, BaslangicZamani, BitisZamani, Ucret, Durum, Notlar |
+
+**Randevu durumları:** Bekliyor → Onaylandı → Tamamlandı; Bekliyor → Reddedildi; Bekliyor/Onaylandı → İptal Edildi.
+
+**Çakışma kuralı:** İki randevu `A.Baslangic < B.Bitis && B.Baslangic < A.Bitis` ise çakışır. Aynı veterinerin ve aynı
+hayvanın *Bekliyor/Onaylandı* durumundaki randevuları çakışamaz; randevu veterinerin o günkü çalışma saatleri içinde olmalıdır.
+Kurallar `Services/RandevuServisi.cs` içinde tek yerde toplanmıştır (MVC, REST API ve MCP aynı servisi kullanır).
+
+## REST API
+
+Tüm uçlar JSON döndürür; entity yerine **DTO** (`Dtos/`) kullanılır, sorgular **LINQ** ile yazılmıştır.
+
+| Metot | Uç nokta | Açıklama | Yetki |
+|---|---|---|---|
+| GET | `/api/hizmetler` | Aktif hizmetler | Herkes |
+| GET | `/api/veterinerler?hizmetId=1` | Veterinerler (hizmete göre filtre) | Herkes |
+| GET | `/api/veterinerler/{id}/musait-saatler?hizmetId=1&tarih=2026-12-10` | Boş randevu saatleri | Herkes |
+| GET | `/api/raporlar/ozet` | Genel sayılar, durum dağılımı, ciro | Admin |
+| GET | `/api/raporlar/veteriner-performans?baslangic=&bitis=` | Veteriner bazında randevu ve ciro | Admin |
+| GET | `/api/raporlar/hizmet-istatistik?baslangic=&bitis=` | Hizmet bazında talep ve ciro | Admin |
+| GET | `/api/raporlar/aylik?yil=2026` | Aylık randevu sayısı ve ciro | Admin |
+| GET | `/api/raporlar/tur-dagilimi` | Hayvan türlerine göre dağılım | Admin |
+| GET | `/api/raporlar/yaklasan-asilar?gun=30` | Dozu yaklaşan/geciken aşılar | Admin |
+| GET | `/api/raporlar/randevular?durum=&veterinerId=&baslangic=&bitis=` | Filtreli randevu listesi | Admin |
+
+## MCP Sunucusu
+
+Uç nokta: `POST http://localhost:8080/mcp` (Streamable HTTP, stateless). İstekler `X-Api-Key` başlığı
+(veya `Authorization: Bearer <anahtar>`) ile korunur; anahtar `appsettings.json` → `Mcp:ApiKey`.
+
+| Araç | Açıklama |
+|---|---|
+| `hizmetleri_listele` | Hizmetler, süre ve ücret |
+| `veterinerleri_listele` | Veterinerler, hizmetleri ve çalışma saatleri |
+| `musait_saatleri_getir` | Bir veterinerin bir gündeki boş saatleri |
+| `hayvan_bilgisi` | Hayvan bilgisi, aşı geçmişi ve randevuları |
+| `randevulari_listele` | Filtreli randevu listesi |
+| `randevu_olustur` | Çakışma kontrolüyle randevu oluşturur (Bekliyor) |
+| `randevu_durumu_guncelle` | Onayla / reddet / iptal / tamamla |
+| `klinik_ozeti` | Günün özeti (bekleyen, bugünkü randevular, ciro) |
+
+Örnek (curl):
+
+```bash
+curl -X POST http://localhost:8080/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -H "X-Api-Key: vetklinik-gelistirme-anahtari" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"klinik_ozeti","arguments":{}}}'
+```
+
+Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
+
+```json
+{
+  "mcpServers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp",
+      "headers": { "X-Api-Key": "vetklinik-gelistirme-anahtari" }
+    }
+  }
+}
+```
+
+## Ekran Görüntüleri
+
+| | |
+|---|---|
+| ![Ana sayfa](docs/ana-sayfa.jpg) | ![Randevu al](docs/randevu-al.jpg) |
+| ![Onay bekleyenler](docs/onay-bekleyenler.jpg) | ![Raporlar](docs/raporlar.jpg) |
+| ![Hayvan detay](docs/hayvan-detay.jpg) | ![Veteriner detay](docs/veteriner-detay.jpg) |
+
+## Proje Yapısı
+
+```
+VetKlinik/
+├── Controllers/        MVC controller'ları (+ Api/ altında REST API)
+├── Data/               AppDbContext, DbSeeder, Migrations
+├── Dtos/               API veri transfer nesneleri
+├── Mcp/                MCP araçları
+├── Models/             Entity sınıfları ve enum'lar
+├── Services/           RandevuServisi (iş kuralları)
+├── ViewModels/         Form modelleri
+├── Views/              Razor görünümleri
+└── wwwroot/            CSS, JavaScript (jQuery)
+```

@@ -1,0 +1,29 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+}
+
+<div class="card vk-form-card">
+    <div class="card-body">
+        <div class="vk-form-head">
+            <div class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+            <div>
+                <h1 class="h4 mb-0">Hayvan Düzenle</h1>
+                <div class="text-muted small">@Model.Ad</div>
+            </div>
+        </div>
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_Form" model="Model" />
+            <div class="vk-form-actions">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Kaydet</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-success">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/hayvan-form.js" asp-append-version="true"></script>
+}

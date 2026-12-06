@@ -1,0 +1,93 @@
+@model List<Randevu>
+@{
+    var admin = User.IsInRole(Roller.Admin);
+    var veteriner = User.IsInRole(Roller.Veteriner);
+    var personel = admin || veteriner;
+    ViewData["Title"] = personel ? "Randevular" : "Randevularım";
+    var zaman = (string)ViewBag.Zaman;
+    var durum = ViewBag.Durum as RandevuDurumu?;
+    var veterinerId = ViewBag.VeterinerId as int?;
+    var simdi = DateTime.Now;
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">@(admin ? "Tüm klinik" : veteriner ? "Hastalarım" : "Takvim")</div>
+        <h1>@ViewData["Title"]</h1>
+        <p>@(personel ? "Randevuları durum ve tarihe göre filtreleyin." : "Aldığınız randevuları ve durumlarını buradan takip edin.")</p>
+    </div>
+    @if (User.IsInRole(Roller.Uye) || admin)
+    {
+        <a asp-action="Create" class="btn btn-success"><i class="bi bi-calendar-plus me-1"></i>Randevu Al</a>
+    }
+</div>
+
+<div class="vk-toolbar">
+    <nav class="vk-tabs" aria-label="Zaman">
+        <a asp-route-zaman="yaklasan" asp-route-durum="@durum" asp-route-veterinerId="@veterinerId" class="@(zaman == "yaklasan" ? "active" : "")">Yaklaşan</a>
+        <a asp-route-zaman="gecmis" asp-route-durum="@durum" asp-route-veterinerId="@veterinerId" class="@(zaman == "gecmis" ? "active" : "")">Geçmiş</a>
+        <a asp-route-zaman="tumu" asp-route-durum="@durum" asp-route-veterinerId="@veterinerId" class="@(zaman == "tumu" ? "active" : "")">Tümü</a>
+    </nav>
+    <form method="get" class="d-flex flex-wrap gap-2 ms-auto" id="filtreForm">
+        <input type="hidden" name="zaman" value="@zaman" />
+        <select name="durum" class="form-select form-select-sm w-auto" aria-label="Durum" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(durum == d)">@d.Goster()</option>
+            }
+        </select>
+        @if (admin)
+        {
+            <select name="veterinerId" asp-items="ViewBag.Veterinerler" class="form-select form-select-sm w-auto" aria-label="Veteriner" onchange="this.form.submit()">
+                <option value="">Tüm veterinerler</option>
+            </select>
+        }
+        <noscript><button type="submit" class="btn btn-sm btn-success">Filtrele</button></noscript>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card vk-empty-card">
+        <div class="vk-icon-tile"><i class="bi bi-calendar-x"></i></div>
+        <h2>Randevu bulunamadı</h2>
+        <p>@(zaman == "yaklasan" ? "Yaklaşan bir randevu yok." : "Seçtiğiniz filtrelere uygun randevu yok.")</p>
+        @if (User.IsInRole(Roller.Uye)) { <a asp-action="Create" class="btn btn-success">Hemen randevu al</a> }
+    </div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var r in Model)
+        {
+            var gecmis = r.BaslangicZamani < simdi;
+            <div class="card vk-randevu card-hover @(gecmis ? "gecmis" : "")">
+                <div class="tarih">
+                    <div class="gun">@r.BaslangicZamani.Day</div>
+                    <div class="ay">@r.BaslangicZamani.ToString("MMM yyyy")</div>
+                    <div class="saat">@r.BaslangicZamani.ToString("HH:mm")</div>
+                </div>
+                <div class="min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="fw-bold">@EnumExtensions.TurEmoji(r.Hayvan?.Tur) @r.Hayvan?.Ad</span>
+                        <span class="vk-durum @r.Durum">@r.Durum.Goster()</span>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="bi bi-clipboard2-pulse me-1"></i>@r.Hizmet?.Ad
+                        <span class="mx-1">·</span><i class="bi bi-person-badge me-1"></i>Vet. Hek. @r.Veteriner?.AdSoyad
+                        <span class="mx-1">·</span><i class="bi bi-clock me-1"></i>@r.BaslangicZamani.ToString("HH:mm")–@r.BitisZamani.ToString("HH:mm")
+                    </div>
+                    @if (personel)
+                    {
+                        <div class="small mt-1"><i class="bi bi-person me-1 text-muted"></i>@r.Hayvan?.Sahip?.AdSoyad <span class="text-muted">@r.Hayvan?.Sahip?.PhoneNumber</span></div>
+                    }
+                </div>
+                <div class="islemler d-flex align-items-center gap-2">
+                    <span class="fw-bold me-2">@r.Ucret.TL()</span>
+                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-success stretched-link">Detay</a>
+                </div>
+            </div>
+        }
+    </div>
+}

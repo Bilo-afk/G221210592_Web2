@@ -1,0 +1,146 @@
+@model Randevu
+@using VetKlinik.Services
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var yonetebilir = (bool)ViewBag.Yonetebilir;
+    var iptalEdebilir = (bool)ViewBag.IptalEdebilir;
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var simdi = DateTime.Now;
+    var basladi = Model.BaslangicZamani <= simdi;
+
+    // Durum akışı: Bekliyor → Onaylandı → Tamamlandı (veya Reddedildi / İptal Edildi)
+    var adimlar = new List<(string Baslik, string Ikon, bool Tamam, bool Aktif)>
+    {
+        ("Talep alındı", "bi-inbox", true, Model.Durum == RandevuDurumu.Bekliyor),
+        Model.Durum == RandevuDurumu.Reddedildi ? ("Reddedildi", "bi-x-lg", true, true)
+            : Model.Durum == RandevuDurumu.IptalEdildi ? ("İptal edildi", "bi-slash-circle", true, true)
+            : ("Onaylandı", "bi-check2", Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi, Model.Durum == RandevuDurumu.Onaylandi),
+        ("Tamamlandı", "bi-patch-check", Model.Durum == RandevuDurumu.Tamamlandi, Model.Durum == RandevuDurumu.Tamamlandi)
+    };
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@(personel ? "Randevular" : "Randevularım")</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="vk-randevu p-0 d-block"><div class="tarih">
+                            <div class="gun">@Model.BaslangicZamani.Day</div>
+                            <div class="ay">@Model.BaslangicZamani.ToString("MMM yyyy")</div>
+                            <div class="saat">@Model.BaslangicZamani.ToString("HH:mm")</div>
+                        </div></div>
+                        <div>
+                            <h1 class="h4 mb-1">@Model.Hizmet?.Ad</h1>
+                            <div class="text-muted">@Model.BaslangicZamani.ToString("dddd, dd MMMM yyyy") · @Model.BaslangicZamani.ToString("HH:mm")–@Model.BitisZamani.ToString("HH:mm")</div>
+                        </div>
+                    </div>
+                    <span class="vk-durum @Model.Durum fs-6">@Model.Durum.Goster()</span>
+                </div>
+
+                <div class="vk-steps mb-4" aria-label="Randevu durumu">
+                    @foreach (var a in adimlar)
+                    {
+                        <div class="adim @(a.Tamam ? "tamam" : "")"><span>@a.Baslik</span></div>
+                    }
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@Model.HayvanId" class="d-flex align-items-center gap-3 p-3 rounded-3 border text-decoration-none text-body h-100 card-hover">
+                            <span class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Hayvan?.Tur)</span>
+                            <span>
+                                <span class="small text-muted d-block">Hasta</span>
+                                <span class="fw-bold d-block">@Model.Hayvan?.Ad</span>
+                                <span class="small text-muted">@Model.Hayvan?.Tur@(string.IsNullOrEmpty(Model.Hayvan?.Irk) ? "" : " · " + Model.Hayvan?.Irk)</span>
+                            </span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@Model.VeterinerId" class="d-flex align-items-center gap-3 p-3 rounded-3 border text-decoration-none text-body h-100 card-hover">
+                            <span class="vk-avatar" style="width:46px;height:46px">@(Model.Veteriner?.Ad[..1])@(Model.Veteriner?.Soyad[..1])</span>
+                            <span>
+                                <span class="small text-muted d-block">Veteriner</span>
+                                <span class="fw-bold d-block">Vet. Hek. @Model.Veteriner?.AdSoyad</span>
+                                <span class="small text-muted">@Model.Veteriner?.UzmanlikAlani</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Notlar))
+                {
+                    <div class="mt-4">
+                        <div class="small text-muted fw-semibold mb-1">Notlar / Şikâyet</div>
+                        <div class="p-3 rounded-3 bg-light">@Model.Notlar</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3">Özet</h2>
+                <div class="vk-summary position-static">
+                    <div class="satir"><span>Süre</span><span>@Model.Hizmet?.SureDakika dk</span></div>
+                    <div class="satir"><span>Ücret</span><span>@Model.Ucret.TL()</span></div>
+                    @if (personel)
+                    {
+                        <div class="satir"><span>Sahibi</span><span>@Model.Hayvan?.Sahip?.AdSoyad</span></div>
+                        <div class="satir"><span>Telefon</span><span>@(Model.Hayvan?.Sahip?.PhoneNumber ?? "-")</span></div>
+                    }
+                    <div class="satir"><span>Talep zamanı</span><span>@Model.OlusturmaZamani.ToString("dd.MM.yyyy HH:mm")</span></div>
+                    <div class="satir border-0"><span>Randevu no</span><span>#@Model.Id</span></div>
+                </div>
+
+                @if (Model.Durum == RandevuDurumu.Bekliyor && !personel)
+                {
+                    <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-hourglass-split me-1"></i>Talebiniz veteriner onayı bekliyor.</div>
+                }
+            </div>
+        </div>
+
+        @if (yonetebilir || iptalEdebilir)
+        {
+            <div class="card">
+                <div class="card-body d-grid gap-2">
+                    <h2 class="h6 fw-bold mb-1">İşlemler</h2>
+                    @if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor && !basladi)
+                    {
+                        <form asp-controller="RandevuYonetimi" asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-grid">
+                            <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Onayla</button>
+                        </form>
+                        <form asp-controller="RandevuYonetimi" asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-grid" data-onay="Randevu talebi reddedilsin mi?">
+                            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Reddet</button>
+                        </form>
+                    }
+                    @if (yonetebilir && Model.Durum == RandevuDurumu.Onaylandi && basladi)
+                    {
+                        <form asp-controller="RandevuYonetimi" asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="d-grid">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-patch-check me-1"></i>Tamamlandı olarak işaretle</button>
+                        </form>
+                    }
+                    @if ((iptalEdebilir || yonetebilir) && !basladi && RandevuServisi.AktifDurumlar.Contains(Model.Durum))
+                    {
+                        <form asp-controller="RandevuYonetimi" asp-action="Iptal" asp-route-id="@Model.Id" method="post" class="d-grid" data-onay="Randevu iptal edilsin mi? Bu işlem geri alınamaz.">
+                            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-slash-circle me-1"></i>Randevuyu İptal Et</button>
+                        </form>
+                    }
+                    @if (yonetebilir && Model.Durum == RandevuDurumu.Onaylandi && !basladi)
+                    {
+                        <div class="small text-muted">Randevu saati geldiğinde "Tamamlandı" olarak işaretleyebilirsiniz.</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,152 @@
+@model Hayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var duzenleyebilir = (bool)ViewBag.Duzenleyebilir;
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var asilar = Model.AsiKayitlari.OrderByDescending(a => a.UygulamaTarihi).ToList();
+    // Her aşının en son kaydı bir sonraki dozu belirler
+    var sonDozlar = asilar.GroupBy(a => a.AsiAdi).Select(g => g.First())
+                          .Where(a => a.SonrakiDozTarihi.HasValue).OrderBy(a => a.SonrakiDozTarihi).ToList();
+    var randevular = Model.Randevular.OrderByDescending(r => r.BaslangicZamani).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@(personel ? "Hayvanlar" : "Hayvanlarım")</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Ad</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card vk-profile mb-4">
+            <div class="vk-pet-icon lg" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+            <h1>@Model.Ad</h1>
+            <div class="text-muted mb-3">@Model.Tur@(string.IsNullOrEmpty(Model.Irk) ? "" : " · " + Model.Irk)</div>
+            <div class="row g-2 mb-3">
+                <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">@Model.Yas</div><div class="small text-muted">Yaş</div></div></div>
+                <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">@(Model.Kilo.HasValue ? $"{Model.Kilo:0.##} kg" : "-")</div><div class="small text-muted">Kilo</div></div></div>
+                <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">@Model.Cinsiyet.Goster()</div><div class="small text-muted">Cinsiyet</div></div></div>
+            </div>
+            <dl class="vk-info text-start mb-3">
+                <dt>Doğum tarihi</dt><dd>@(Model.DogumTarihi?.ToString("dd MMMM yyyy") ?? "-")</dd>
+                <dt>Sahibi</dt>
+                <dd>
+                    @Model.Sahip?.AdSoyad
+                    @if (personel)
+                    {
+                        <div class="small text-muted fw-normal text-break">@Model.Sahip?.Email @Model.Sahip?.PhoneNumber</div>
+                    }
+                </dd>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(Model.Notlar))
+            {
+                <div class="alert alert-warning small text-start mb-3"><i class="bi bi-sticky me-1"></i><strong>Notlar:</strong> @Model.Notlar</div>
+            }
+            @if (duzenleyebilir)
+            {
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-success"><i class="bi bi-calendar-plus me-1"></i>Randevu Al</a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success btn-icon" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-icon" title="Sil" aria-label="Sil"><i class="bi bi-trash"></i></a>
+                </div>
+            }
+        </div>
+
+        @if (sonDozlar.Count > 0)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-alarm text-warning me-1"></i>Sıradaki Aşılar</h2>
+                    @foreach (var a in sonDozlar)
+                    {
+                        var kalan = a.SonrakiDozTarihi!.Value.DayNumber - bugun.DayNumber;
+                        var sinif = kalan < 0 ? "Reddedildi" : kalan <= 30 ? "Bekliyor" : "Onaylandi";
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <div class="fw-semibold">@a.AsiAdi</div>
+                                <div class="small text-muted">@a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</div>
+                            </div>
+                            <span class="vk-durum @sinif">@(kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün kaldı")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-shield-plus text-success me-1"></i>Aşı Geçmişi <span class="text-muted fw-normal">(@asilar.Count)</span></h2>
+                    @if (duzenleyebilir || personel)
+                    {
+                        <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-success"><i class="bi bi-plus-lg me-1"></i>Aşı Kaydı</a>
+                    }
+                </div>
+                @if (asilar.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz aşı kaydı yok. Yapılan aşıları ekleyerek takvimi takip edebilirsiniz.</p>
+                }
+                else
+                {
+                    <ul class="vk-timeline">
+                        @foreach (var a in asilar)
+                        {
+                            <li>
+                                <span class="nokta"><i class="bi bi-shield-check"></i></span>
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="fw-bold">@a.AsiAdi</div>
+                                        <div class="small text-muted">
+                                            @a.UygulamaTarihi.ToString("dd MMMM yyyy") · @(a.Veteriner != null ? "Vet. Hek. " + a.Veteriner.AdSoyad : "Klinik dışı")
+                                            @if (a.SonrakiDozTarihi.HasValue) { <span> · Sonraki doz: <strong>@a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</strong></span> }
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(a.Notlar)) { <div class="small mt-1">@a.Notlar</div> }
+                                    </div>
+                                    @if (duzenleyebilir || personel)
+                                    {
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-success btn-icon" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                                            <form asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" data-onay="'@a.AsiAdi' aşı kaydı silinsin mi?">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Sil" aria-label="Sil"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-calendar3 text-success me-1"></i>Randevu / Muayene Geçmişi <span class="text-muted fw-normal">(@randevular.Count)</span></h2>
+                @if (randevular.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Randevu kaydı yok.</p>
+                }
+                <div class="list-group list-group-flush">
+                    @foreach (var r in randevular)
+                    {
+                        <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="list-group-item list-group-item-action d-flex align-items-center gap-3 px-0">
+                            <div class="text-center" style="min-width:64px">
+                                <div class="fw-bold">@r.BaslangicZamani.ToString("dd MMM")</div>
+                                <div class="small text-muted">@r.BaslangicZamani.ToString("yyyy · HH:mm")</div>
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-semibold text-truncate">@r.Hizmet?.Ad</div>
+                                <div class="small text-muted text-truncate">Vet. Hek. @r.Veteriner?.AdSoyad</div>
+                            </div>
+                            <span class="vk-durum @r.Durum">@r.Durum.Goster()</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

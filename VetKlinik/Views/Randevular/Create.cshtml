@@ -1,0 +1,160 @@
+@model RandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hayvanlar = (List<Hayvan>)ViewBag.Hayvanlar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var admin = User.IsInRole(Roller.Admin);
+    var bugun = DateTime.Today;
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Online randevu</div>
+        <h1>Randevu Al</h1>
+        <p>Hayvanınızı, hizmeti ve veterineri seçin; size uygun boş saatler otomatik listelenir.</p>
+    </div>
+</div>
+
+<div class="vk-steps" id="adimlar" aria-hidden="true">
+    <div class="adim" data-adim="hayvan"><span>Hayvan</span></div>
+    <div class="adim" data-adim="hizmet"><span>Hizmet</span></div>
+    <div class="adim" data-adim="veteriner"><span>Veteriner</span></div>
+    <div class="adim" data-adim="saat"><span>Tarih &amp; Saat</span></div>
+</div>
+
+<form asp-action="Create" method="post" id="randevuForm" novalidate>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            @* ---- 1. Hayvan ---- *@
+            <section class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><span class="badge rounded-pill text-bg-success me-2">1</span>Hangi dostumuz için?</h2>
+                    <div class="row g-2">
+                        @foreach (var h in hayvanlar)
+                        {
+                            <div class="col-sm-6 col-xl-4">
+                                <label class="vk-choice">
+                                    <input type="radio" name="HayvanId" value="@h.Id" data-ad="@h.Ad" @(Model.HayvanId == h.Id || hayvanlar.Count == 1 ? "checked" : "") />
+                                    <span class="icerik">
+                                        <span class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(h.Tur)</span>
+                                        <span class="min-w-0">
+                                            <span class="baslik d-block text-truncate">@h.Ad</span>
+                                            <span class="alt d-block text-truncate">@(admin ? h.Sahip?.AdSoyad : $"{h.Tur} · {h.Yas}")</span>
+                                        </span>
+                                    </span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    @if (!admin)
+                    {
+                        <a asp-controller="Hayvanlar" asp-action="Create" class="small d-inline-block mt-2"><i class="bi bi-plus-circle me-1"></i>Başka bir hayvan ekle</a>
+                    }
+                </div>
+            </section>
+
+            @* ---- 2. Hizmet ---- *@
+            <section class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><span class="badge rounded-pill text-bg-success me-2">2</span>Hangi hizmet?</h2>
+                    <div class="row g-2">
+                        @foreach (var h in hizmetler)
+                        {
+                            <div class="col-sm-6">
+                                <label class="vk-choice">
+                                    <input type="radio" name="HizmetId" value="@h.Id" data-ad="@h.Ad" data-sure="@h.SureDakika" data-ucret="@h.Ucret.TL()" @(Model.HizmetId == h.Id ? "checked" : "") />
+                                    <span class="icerik justify-content-between">
+                                        <span>
+                                            <span class="baslik d-block">@h.Ad</span>
+                                            <span class="alt"><i class="bi bi-clock me-1"></i>@h.SureDakika dk</span>
+                                        </span>
+                                        <span class="vk-price fs-6">@h.Ucret.TL()</span>
+                                    </span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            @* ---- 3. Veteriner (API: /api/veterinerler?hizmetId=) ---- *@
+            <section class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><span class="badge rounded-pill text-bg-success me-2">3</span>Veteriner seçin</h2>
+                    <div id="veterinerler" class="row g-2" data-secili="@Model.VeterinerId">
+                        <div class="col-12 text-muted small">Önce bir hizmet seçin; bu hizmeti veren veterinerler listelenecek.</div>
+                    </div>
+                </div>
+            </section>
+
+            @* ---- 4. Tarih ve saat (API: /api/veterinerler/{id}/musait-saatler) ---- *@
+            <section class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><span class="badge rounded-pill text-bg-success me-2">4</span>Tarih ve saat</h2>
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-sm-5">
+                            <label asp-for="Tarih" class="form-label"></label>
+                            <input asp-for="Tarih" type="date" class="form-control"
+                                   min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddMonths(3).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-sm-7">
+                            <div class="d-flex flex-wrap gap-1" id="hizliTarih">
+                                @for (var i = 0; i < 5; i++)
+                                {
+                                    var g = bugun.AddDays(i);
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-tarih="@g.ToString("yyyy-MM-dd")">
+                                        @(i == 0 ? "Bugün" : i == 1 ? "Yarın" : g.ToString("ddd d"))
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="Saat" value="@Model.Saat?.ToString("HH:mm")" />
+                    <div id="saatler" class="vk-slots">
+                        <div class="text-muted small" style="grid-column:1/-1">Veteriner ve tarih seçildiğinde boş saatler burada görünür.</div>
+                    </div>
+                    <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Sadece veterinerin mesai saatleri içindeki ve başka randevuyla çakışmayan saatler gösterilir.</div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-body">
+                    <label asp-for="Notlar" class="form-label"></label>
+                    <textarea asp-for="Notlar" class="form-control" rows="3" placeholder="Şikâyet, belirtiler veya veterinerin bilmesi gerekenler (isteğe bağlı)"></textarea>
+                    <span asp-validation-for="Notlar"></span>
+                </div>
+            </section>
+        </div>
+
+        @* ---- Özet ---- *@
+        <div class="col-lg-4">
+            <div class="card vk-summary">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-receipt me-1 text-success"></i>Randevu Özeti</h2>
+                    <div class="satir"><span>Hayvan</span><span id="ozetHayvan">-</span></div>
+                    <div class="satir"><span>Hizmet</span><span id="ozetHizmet">-</span></div>
+                    <div class="satir"><span>Veteriner</span><span id="ozetVeteriner">-</span></div>
+                    <div class="satir"><span>Tarih</span><span id="ozetTarih">-</span></div>
+                    <div class="satir"><span>Saat</span><span id="ozetSaat">-</span></div>
+                    <div class="satir"><span>Süre</span><span id="ozetSure">-</span></div>
+                    <div class="d-flex justify-content-between align-items-center pt-3">
+                        <span class="fw-semibold">Ücret</span>
+                        <span class="vk-price fs-4" id="ozetUcret">-</span>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100 mt-3" id="gonder" disabled>
+                        <i class="bi bi-calendar-check me-1"></i>Randevu Talebi Gönder
+                    </button>
+                    <p class="small text-muted mt-3 mb-0">
+                        <i class="bi bi-hourglass-split me-1"></i>Talebiniz <strong>"Bekliyor"</strong> durumunda oluşturulur; veteriner onayladığında durum <strong>"Onaylandı"</strong> olur.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/randevu-al.js" asp-append-version="true"></script>
+}
