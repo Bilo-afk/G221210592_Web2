@@ -3,85 +3,106 @@
     var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
     var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
     var siradaki = ViewBag.SiradakiRandevular as List<Randevu>;
-    var hayvanSayisi = (int)ViewBag.HayvanSayisi;
-    var tamamlanan = (int)ViewBag.TamamlananRandevu;
     var girisli = User.Identity?.IsAuthenticated == true;
     var admin = User.IsInRole(Roller.Admin);
     var vet = User.IsInRole(Roller.Veteriner);
     var hizmetIkonlari = new[] { "bi-heart-pulse", "bi-shield-plus", "bi-scissors", "bi-droplet-half", "bi-emoji-smile", "bi-clipboard2-pulse" };
+
+    // Hero'daki dönen fotoğraf destesi
+    var heroFotolar = new[]
+    {
+        ("hero-kopek.jpg", "Golden retriever"),
+        ("hero-kedi.jpg", "Turuncu beyaz kedi"),
+        ("hero-veteriner.jpg", "Muayene edilen köpek"),
+        ("hero-yavru-kedi.jpg", "Tekir yavru kedi"),
+        ("hero-labrador.jpg", "Labrador"),
+        ("hero-gri-kedi.jpg", "Gri kedi"),
+        ("hero-muayene.jpg", "Klinikte muayene"),
+    };
+
+    // Bugün mesaide olan hekim sayısı
+    var bugun = DateTime.Today.DayOfWeek;
+    var bugunCalisan = veterinerler.Count(v => v.CalismaSaatleri.Any(c => c.Gun == bugun));
+
+    // Kliniğin genel mesaisi (tüm hekimlerin çalışma saatlerinden)
+    var tumSaatler = veterinerler.SelectMany(v => v.CalismaSaatleri).ToList();
+    var hafta = EnumExtensions.HaftaGunleri.ToList();
+    var acikGunler = hafta.Where(g => tumSaatler.Any(c => c.Gun == g)).ToList();
+    var gunAraligi = acikGunler.Count switch
+    {
+        0 => "Mesai tanımlı değil",
+        1 => acikGunler[0].GunAdi(),
+        _ when hafta.IndexOf(acikGunler[^1]) - hafta.IndexOf(acikGunler[0]) == acikGunler.Count - 1
+            => $"{acikGunler[0].GunAdi()} – {acikGunler[^1].GunAdi()}",
+        _ => string.Join(", ", acikGunler.Select(g => g.KisaGunAdi()))
+    };
+    var saatAraligi = tumSaatler.Count == 0 ? "" :
+        $"{tumSaatler.Min(c => c.BaslangicSaati):HH:mm} – {tumSaatler.Max(c => c.BitisSaati):HH:mm}";
 }
 
 @* ---------- HERO ---------- *@
 <section class="vk-hero mb-5">
-    <i class="bi bi-hearts paw" style="top: 1rem; left: 45%;"></i>
     <div class="row align-items-center g-5 position-relative">
-        <div class="col-lg-7">
-            <span class="vk-pill mb-3"><i class="bi bi-stars"></i> Online randevu · Aşı takibi · Yapay zekâ desteği</span>
-            <h1 class="mb-3">Evcil dostunuzun sağlığı <span class="highlight">bir tık</span> uzağınızda.</h1>
-            <p class="lead mb-4">
-                Uzman veteriner hekimlerimizden dakikalar içinde randevu alın, aşı takvimini kaçırmayın,
-                tüm muayene geçmişine tek ekrandan ulaşın.
+        <div class="col-lg-6">
+            <div class="vk-hero-kicker vk-reveal" style="--d:0s">Veteriner Kliniği · Randevu ve Hasta Takibi</div>
+            <h1 class="vk-reveal" style="--d:.08s">Evcil dostunuz için muayene randevusunu online alın.</h1>
+            <p class="lead vk-reveal" style="--d:.16s">
+                Hizmeti, hekimi ve size uygun saati seçin; randevunuz klinik onayından sonra kesinleşir.
+                Aşı takvimi ve muayene geçmişi hesabınızda saklanır.
             </p>
-            <div class="d-flex flex-wrap gap-2 mb-5">
+            <div class="d-flex flex-wrap gap-2 vk-reveal" style="--d:.24s">
                 @if (!girisli)
                 {
-                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-accent btn-lg"><i class="bi bi-person-plus me-2"></i>Ücretsiz Üye Ol</a>
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light btn-lg vk-hero-btn">Randevu Almak İçin Üye Olun</a>
                     <a asp-controller="Hesap" asp-action="Giris" class="btn btn-glass btn-lg">Giriş Yap</a>
                 }
                 else
                 {
                     @if (User.IsInRole(Roller.Uye) || admin)
                     {
-                        <a asp-controller="Randevular" asp-action="Create" class="btn btn-accent btn-lg"><i class="bi bi-calendar-plus me-2"></i>Randevu Al</a>
+                        <a asp-controller="Randevular" asp-action="Create" class="btn btn-light btn-lg vk-hero-btn"><i class="bi bi-calendar-plus me-2"></i>Randevu Al</a>
                     }
                     @if (admin || vet)
                     {
-                        <a asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor" class="btn btn-glass btn-lg"><i class="bi bi-hourglass-split me-2"></i>Onay Bekleyenler</a>
+                        <a asp-controller="RandevuYonetimi" asp-action="Index" class="btn btn-glass btn-lg"><i class="bi bi-hourglass-split me-2"></i>Onay Bekleyenler</a>
                     }
                     else
                     {
-                        <a asp-controller="Hayvanlar" asp-action="Index" class="btn btn-glass btn-lg"><i class="bi bi-hearts me-2"></i>Hayvanlarım</a>
+                        <a asp-controller="Hayvanlar" asp-action="Index" class="btn btn-glass btn-lg">Hayvanlarım</a>
                     }
                 }
             </div>
-            <div class="vk-hero-stats">
-                <div class="vk-hero-stat"><div class="sayi">@veterinerler.Count</div><div class="etiket">Uzman hekim</div></div>
-                <div class="vk-hero-stat"><div class="sayi">@hizmetler.Count</div><div class="etiket">Klinik hizmeti</div></div>
-                <div class="vk-hero-stat"><div class="sayi">@hayvanSayisi</div><div class="etiket">Kayıtlı can dost</div></div>
-                <div class="vk-hero-stat"><div class="sayi">@tamamlanan</div><div class="etiket">Tamamlanan muayene</div></div>
-            </div>
+            <ul class="vk-hero-facts vk-reveal" style="--d:.32s">
+                <li>
+                    <i class="bi bi-clock"></i>
+                    <div><strong>@gunAraligi</strong><span>@saatAraligi</span></div>
+                </li>
+                <li>
+                    <i class="bi bi-person-badge"></i>
+                    <div><strong>@veterinerler.Count veteriner hekim</strong><span>@hizmetler.Count farklı hizmet</span></div>
+                </li>
+                <li>
+                    <i class="bi bi-calendar2-check"></i>
+                    <div><strong>Onaylı randevu</strong><span>Çakışmasız saat seçimi</span></div>
+                </li>
+            </ul>
         </div>
-        <div class="col-lg-5 d-none d-lg-block">
-            <div class="vk-mock">
-                <div class="vk-mock-card vk-float">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="ikon" style="background:#f0fdfa;color:#0d9488"><i class="bi bi-calendar-check"></i></div>
-                        <div class="flex-grow-1">
-                            <div class="small text-muted">Randevunuz onaylandı</div>
-                            <div class="fw-bold">Genel Muayene · 10:30</div>
-                        </div>
-                        <span class="badge bg-success">Onaylandı</span>
-                    </div>
-                    <hr class="my-3" />
-                    <div class="d-flex align-items-center gap-2 small">
-                        <span class="vk-avatar" style="width:28px;height:28px;font-size:.7rem">AY</span>
-                        <span class="text-muted">Vet. Hek. Ayşe Yılmaz · İç Hastalıkları</span>
-                    </div>
+        <div class="col-lg-6">
+            <div class="vk-hero-gorsel">
+                <div class="vk-deste" id="heroDeste" title="Sonraki fotoğraf">
+                    @foreach (var (dosya, alt) in heroFotolar)
+                    {
+                        <figure class="kart"><img src="~/img/@dosya" alt="@alt" draggable="false" /></figure>
+                    }
                 </div>
-                <div class="vk-mock-card kaydir vk-float-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="ikon" style="background:#fef3c7;color:#b45309"><i class="bi bi-bell"></i></div>
-                        <div class="flex-grow-1">
-                            <div class="small text-muted">Aşı hatırlatması</div>
-                            <div class="fw-bold">Pamuk · Karma Aşı</div>
-                        </div>
-                        <span class="badge text-bg-warning">5 gün</span>
-                    </div>
+                <div class="vk-deste-noktalar" aria-hidden="true">
+                    @for (var i = 0; i < heroFotolar.Length; i++) { <span></span> }
                 </div>
-                <div class="vk-mock-card vk-float">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="ikon" style="background:#f5f3ff;color:#7c3aed"><i class="bi bi-robot"></i></div>
-                        <div class="small"><span class="text-muted">"Karabaş'ın sıradaki aşısı ne zaman?"</span><br /><strong>12 gün sonra, Kuduz aşısı.</strong></div>
+                <div class="vk-hero-rozet" style="--d:.9s">
+                    <span class="nokta"></span>
+                    <div>
+                        <strong>Bugün @bugunCalisan hekim mesaide</strong>
+                        <span>@DateTime.Today.ToString("d MMMM, dddd")</span>
                     </div>
                 </div>
             </div>
@@ -275,4 +296,8 @@
             </div>
         </div>
     </section>
+}
+
+@section Scripts {
+    <script src="~/js/hero-deste.js" asp-append-version="true"></script>
 }

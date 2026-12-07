@@ -14,6 +14,7 @@ public class HomeController : KlinikController
     {
         ViewBag.Hizmetler = await Db.Hizmetler.Where(h => h.Aktif).OrderBy(h => h.Ucret).AsNoTracking().ToListAsync();
         ViewBag.Veterinerler = await Db.Veterinerler.Include(v => v.Hizmetler.Where(h => h.Aktif))
+            .Include(v => v.CalismaSaatleri)
             .Where(v => v.Aktif).OrderBy(v => v.Ad).AsNoTracking().ToListAsync();
         ViewBag.HayvanSayisi = await Db.Hayvanlar.CountAsync();
         ViewBag.TamamlananRandevu = await Db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Tamamlandi);
