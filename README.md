@@ -154,6 +154,15 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 | ![Ana sayfa](docs/ana-sayfa.jpg) | ![Randevu al](docs/randevu-al.jpg) |
 | ![Onay bekleyenler](docs/onay-bekleyenler.jpg) | ![Raporlar](docs/raporlar.jpg) |
 | ![Hayvan detay](docs/hayvan-detay.jpg) | ![Veteriner detay](docs/veteriner-detay.jpg) |
+| ![Hizmetler](docs/hizmetler.jpg) | ![Veterinerler](docs/veterinerler.jpg) |
+
+**Ana sayfa:** Üst bölümde (hero) yedi evcil hayvan fotoğrafından oluşan, üst üste duran ve birkaç saniyede bir
+kendiliğinden dönen bir fotoğraf destesi bulunur (tıklanınca sıradakine geçer, fare üzerindeyken durur).
+Kliniğin çalışma günleri/saatleri, hekim ve hizmet sayısı ile "Bugün X hekim mesaide" bilgisi
+veritabanındaki çalışma saatlerinden hesaplanır. Animasyonlar `wwwroot/js/hero-deste.js` ve `site.css` içindedir;
+işletim sisteminde "hareketi azalt" ayarı açıksa kartlar yalnızca yumuşak geçişle değişir.
+
+> Fotoğraflar [Unsplash](https://unsplash.com) üzerinden, Unsplash Lisansı ile ücretsiz kullanılmaktadır (`wwwroot/img/`).
 
 ## Proje Yapısı
 
@@ -167,5 +176,5 @@ VetKlinik/
 ├── Services/           RandevuServisi (iş kuralları)
 ├── ViewModels/         Form modelleri
 ├── Views/              Razor görünümleri
-└── wwwroot/            CSS, JavaScript (jQuery)
+└── wwwroot/            CSS, JavaScript (jQuery), img/ (ana sayfa fotoğrafları)
 ```
