@@ -3,6 +3,7 @@
     ViewData["Title"] = "Veterinerler";
     var admin = User.IsInRole(Roller.Admin);
     var uye = User.IsInRole(Roller.Uye);
+    var girisli = User.Identity?.IsAuthenticated == true;
     var bugun = DateTime.Today.DayOfWeek;
 }
 
@@ -72,6 +73,10 @@ else
                         @if (uye && v.Aktif)
                         {
                             <a asp-controller="Randevular" asp-action="Create" asp-route-veterinerId="@v.Id" class="btn btn-sm btn-success">Randevu Al</a>
+                        }
+                        else if (!girisli && v.Aktif)
+                        {
+                            <a asp-controller="Hesap" asp-action="Giris" class="btn btn-sm btn-outline-success" title="Randevu almak için giriş yapın">Randevu Al <i class="bi bi-arrow-right"></i></a>
                         }
                         @if (admin)
                         {
