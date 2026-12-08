@@ -198,14 +198,17 @@
                 var h = hizmetler[i];
                 <div class="col-sm-6 col-lg-4">
                     <div class="card vk-service card-hover">
-                        <div class="vk-service-foto"><img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" /></div>
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="vk-icon-tile" style="width:44px;height:44px;font-size:1.15rem"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
-                            <h3 class="mb-0">@h.Ad</h3>
+                        <div class="vk-service-foto">
+                            <img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" />
+                            <span class="vk-foto-sure"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="vk-icon-tile vk-service-ikon"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
+                            <h3 class="mb-0 pt-1">@h.Ad</h3>
                         </div>
                         <p>@h.Aciklama</p>
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <span class="vk-chip"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <span class="small text-muted">Ücret</span>
                             <span class="vk-price">@h.Ucret.TL()</span>
                         </div>
                     </div>

@@ -14,6 +14,33 @@ $(document).on('click', '.sifre-goster', function () {
     $(this).attr('aria-label', gizli ? 'Şifreyi gizle' : 'Şifreyi göster');
 });
 
+// Kartlar ekrana girdikçe aşağıdan sırayla belirsin
+(function () {
+    if (!('IntersectionObserver' in window)) return;
+    const kartlar = document.querySelectorAll('main .card-hover, main .vk-feature, main .vk-step');
+    if (!kartlar.length) return;
+
+    const gozlemci = new IntersectionObserver(function (girdiler) {
+        // Aynı anda görünen kartlara kısa aralıklarla gecikme ver
+        girdiler.filter(g => g.isIntersecting).forEach(function (g, sira) {
+            const kart = g.target;
+            kart.style.setProperty('--gecikme', (sira * 0.08) + 's');
+            kart.classList.add('gorundu');
+            gozlemci.unobserve(kart);
+            // Animasyon bitince sınıfları kaldır; fare efektleri gecikmesiz çalışsın
+            setTimeout(function () {
+                kart.classList.remove('vk-sahne', 'gorundu');
+                kart.style.removeProperty('--gecikme');
+            }, 800 + sira * 80);
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    kartlar.forEach(function (k) {
+        k.classList.add('vk-sahne');
+        gozlemci.observe(k);
+    });
+})();
+
 // Başarı bildirimlerini birkaç saniye sonra kapat
 setTimeout(function () {
     $('.alert-success.alert-dismissible').each(function () {

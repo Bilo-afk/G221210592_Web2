@@ -54,9 +54,12 @@ else
             var h = Model[i];
             <div class="col-md-6 col-xl-4">
                 <div class="card vk-service card-hover @(h.Aktif ? "" : "opacity-75")">
-                    <div class="vk-service-foto"><img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" /></div>
+                    <div class="vk-service-foto">
+                        <img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" />
+                        <span class="vk-foto-sure"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                    </div>
                     <div class="d-flex align-items-start gap-3 mb-3">
-                        <div class="vk-icon-tile @(h.Aktif ? "" : "rose")"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
+                        <div class="vk-icon-tile vk-service-ikon @(h.Aktif ? "" : "rose")"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
                         <div class="flex-grow-1">
                             <h3 class="mb-1">@h.Ad</h3>
                             @if (!h.Aktif) { <span class="vk-durum IptalEdildi">Pasif</span> }
@@ -87,9 +90,9 @@ else
                         }
                     </div>
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                        <div>
-                            <span class="vk-chip"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
-                            <span class="vk-price ms-2">@h.Ucret.TL()</span>
+                        <div class="lh-sm">
+                            <div class="small text-muted">Ücret</div>
+                            <span class="vk-price">@h.Ucret.TL()</span>
                         </div>
                         @if (uye && h.Aktif && h.Veterinerler.Count > 0)
                         {
