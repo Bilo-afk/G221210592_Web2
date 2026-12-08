@@ -155,12 +155,18 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 | ![Onay bekleyenler](docs/onay-bekleyenler.jpg) | ![Raporlar](docs/raporlar.jpg) |
 | ![Hayvan detay](docs/hayvan-detay.jpg) | ![Veteriner detay](docs/veteriner-detay.jpg) |
 | ![Hizmetler](docs/hizmetler.jpg) | ![Veterinerler](docs/veterinerler.jpg) |
+| ![Ana sayfa hizmetler](docs/ana-sayfa-hizmetler.jpg) | |
 
 **Ana sayfa:** Üst bölümde (hero) yedi evcil hayvan fotoğrafından oluşan, üst üste duran ve birkaç saniyede bir
 kendiliğinden dönen bir fotoğraf destesi bulunur (tıklanınca sıradakine geçer, fare üzerindeyken durur).
 Kliniğin çalışma günleri/saatleri, hekim ve hizmet sayısı ile "Bugün X hekim mesaide" bilgisi
 veritabanındaki çalışma saatlerinden hesaplanır. Animasyonlar `wwwroot/js/hero-deste.js` ve `site.css` içindedir;
 işletim sisteminde "hareketi azalt" ayarı açıksa kartlar yalnızca yumuşak geçişle değişir.
+
+**Hizmet kartları:** Her hizmet kartının üstünde hizmete uygun gerçek bir hayvan fotoğrafı ve simgesi bulunur
+(aşı, diş temizliği, muayene, kan tahlili, kısırlaştırma, tırnak kesimi). Fotoğraf ve simge hizmet adına göre
+`EnumExtensions.HizmetGorseli` / `HizmetIkonu` ile seçilir; eşleşmeyen yeni hizmetler için genel bir fotoğraf kullanılır
+(`wwwroot/img/hizmet/`).
 
 > Fotoğraflar [Unsplash](https://unsplash.com) üzerinden, Unsplash Lisansı ile ücretsiz kullanılmaktadır (`wwwroot/img/`).
 
