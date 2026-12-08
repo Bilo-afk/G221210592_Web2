@@ -6,7 +6,6 @@
     var girisli = User.Identity?.IsAuthenticated == true;
     var admin = User.IsInRole(Roller.Admin);
     var vet = User.IsInRole(Roller.Veteriner);
-    var hizmetIkonlari = new[] { "bi-heart-pulse", "bi-shield-plus", "bi-scissors", "bi-droplet-half", "bi-emoji-smile", "bi-clipboard2-pulse" };
 
     // Hero'daki dönen fotoğraf destesi
     var heroFotolar = new[]
@@ -199,8 +198,9 @@
                 var h = hizmetler[i];
                 <div class="col-sm-6 col-lg-4">
                     <div class="card vk-service card-hover">
+                        <div class="vk-service-foto"><img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" /></div>
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="vk-icon-tile" style="width:44px;height:44px;font-size:1.15rem"><i class="bi @hizmetIkonlari[i % hizmetIkonlari.Length]"></i></div>
+                            <div class="vk-icon-tile" style="width:44px;height:44px;font-size:1.15rem"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
                             <h3 class="mb-0">@h.Ad</h3>
                         </div>
                         <p>@h.Aciklama</p>

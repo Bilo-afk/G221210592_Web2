@@ -5,19 +5,6 @@
     var uye = User.IsInRole(Roller.Uye);
     var girisli = User.Identity?.IsAuthenticated == true;
     var aktifSayi = Model.Count(h => h.Aktif);
-
-    // Hizmet adına göre uygun simge
-    string Ikon(string ad)
-    {
-        var a = ad.ToLower(new System.Globalization.CultureInfo("tr-TR"));
-        if (a.Contains("aşı")) return "bi-shield-plus";
-        if (a.Contains("diş")) return "bi-stars";
-        if (a.Contains("muayene")) return "bi-heart-pulse";
-        if (a.Contains("kan") || a.Contains("tahlil")) return "bi-droplet-half";
-        if (a.Contains("kısır") || a.Contains("ameliyat")) return "bi-bandaid";
-        if (a.Contains("tırnak") || a.Contains("tıraş")) return "bi-scissors";
-        return "bi-clipboard2-pulse";
-    }
 }
 
 <div class="vk-page-head">
@@ -67,8 +54,9 @@ else
             var h = Model[i];
             <div class="col-md-6 col-xl-4">
                 <div class="card vk-service card-hover @(h.Aktif ? "" : "opacity-75")">
+                    <div class="vk-service-foto"><img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" /></div>
                     <div class="d-flex align-items-start gap-3 mb-3">
-                        <div class="vk-icon-tile @(h.Aktif ? "" : "rose")"><i class="bi @Ikon(h.Ad)"></i></div>
+                        <div class="vk-icon-tile @(h.Aktif ? "" : "rose")"><i class="bi @EnumExtensions.HizmetIkonu(h.Ad)"></i></div>
                         <div class="flex-grow-1">
                             <h3 class="mb-1">@h.Ad</h3>
                             @if (!h.Aktif) { <span class="vk-durum IptalEdildi">Pasif</span> }

@@ -49,4 +49,32 @@ public static class EnumExtensions
     };
 
     public static string TL(this decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
+
+    /// <summary>Hizmet adına göre Bootstrap simgesi.</summary>
+    public static string HizmetIkonu(string? ad)
+    {
+        var a = (ad ?? "").ToLower(Tr);
+        if (a.Contains("aşı")) return "bi-shield-plus";
+        if (a.Contains("diş")) return "bi-stars";
+        if (a.Contains("muayene")) return "bi-heart-pulse";
+        if (a.Contains("kan") || a.Contains("tahlil")) return "bi-droplet-half";
+        if (a.Contains("kısır") || a.Contains("ameliyat")) return "bi-bandaid";
+        if (a.Contains("tırnak") || a.Contains("tıraş")) return "bi-scissors";
+        return "bi-clipboard2-pulse";
+    }
+
+    /// <summary>Hizmet adına göre kart fotoğrafı (wwwroot/img/hizmet/).</summary>
+    public static string HizmetGorseli(string? ad)
+    {
+        var a = (ad ?? "").ToLower(Tr);
+        var dosya =
+            a.Contains("aşı") ? "asi" :
+            a.Contains("diş") ? "dis" :
+            a.Contains("muayene") ? "muayene" :
+            a.Contains("kan") || a.Contains("tahlil") ? "kan" :
+            a.Contains("kısır") || a.Contains("ameliyat") ? "kisirlastirma" :
+            a.Contains("tırnak") || a.Contains("tıraş") ? "tirnak" :
+            "genel";
+        return $"/img/hizmet/{dosya}.jpg";
+    }
 }
