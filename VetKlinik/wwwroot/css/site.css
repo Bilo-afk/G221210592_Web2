@@ -151,6 +151,12 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
     background: rgba(255, 255, 255, .85);
     backdrop-filter: saturate(180%) blur(12px);
     border-bottom: 1px solid var(--vk-line);
+    transition: box-shadow .25s ease, background-color .25s ease;
+}
+/* Sayfa kaydırılınca menüye ince bir gölge (site.js) */
+.vk-header-kaydi .vk-navbar {
+    background: rgba(255, 255, 255, .95);
+    box-shadow: 0 6px 20px -14px rgba(15, 23, 42, .35);
 }
 .vk-navbar .navbar-brand { font-weight: 800; color: var(--vk-ink); letter-spacing: -.02em; display: flex; align-items: center; gap: .55rem; }
 .vk-brand-text b { color: var(--vk-brand); font-weight: 800; }

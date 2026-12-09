@@ -14,6 +14,15 @@ $(document).on('click', '.sifre-goster', function () {
     $(this).attr('aria-label', gizli ? 'Şifreyi gizle' : 'Şifreyi göster');
 });
 
+// Sayfa kaydırılınca üst menüye ince gölge ver
+(function () {
+    const header = document.querySelector('header.sticky-top');
+    if (!header) return;
+    const guncelle = () => header.classList.toggle('vk-header-kaydi', window.scrollY > 8);
+    window.addEventListener('scroll', guncelle, { passive: true });
+    guncelle();
+})();
+
 // Kartlar ekrana girdikçe aşağıdan sırayla belirsin
 (function () {
     if (!('IntersectionObserver' in window)) return;
