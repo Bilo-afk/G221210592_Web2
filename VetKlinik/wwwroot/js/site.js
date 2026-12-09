@@ -17,7 +17,7 @@ $(document).on('click', '.sifre-goster', function () {
 // Kartlar ekrana girdikçe aşağıdan sırayla belirsin
 (function () {
     if (!('IntersectionObserver' in window)) return;
-    const kartlar = document.querySelectorAll('main .card-hover, main .vk-feature, main .vk-step');
+    const kartlar = document.querySelectorAll('main .card-hover, main .vk-feature, main .vk-step, main .vk-service, main .vk-vet, main .vk-appt');
     if (!kartlar.length) return;
 
     const gozlemci = new IntersectionObserver(function (girdiler) {

@@ -70,7 +70,7 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
     --bs-btn-disabled-border-color: var(--vk-brand);
     box-shadow: 0 4px 14px -6px rgba(13, 148, 136, .6);
 }
-.btn-success:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgba(13, 148, 136, .7); }
+/* Düğmelerde yalnızca renk değişir; hareket yok */
 
 .btn-outline-success {
     --bs-btn-color: var(--vk-brand-dark);
@@ -84,7 +84,7 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
 }
 
 .btn-accent { background: var(--vk-accent); color: #3b2a04; border: 0; box-shadow: 0 6px 18px -8px rgba(245, 158, 11, .8); }
-.btn-accent:hover { background: #fbbf24; color: #3b2a04; transform: translateY(-1px); }
+.btn-accent:hover { background: #fbbf24; color: #3b2a04; }
 
 .btn-glass { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(6px); }
 .btn-glass:hover { background: rgba(255, 255, 255, .24); color: #fff; }
@@ -294,9 +294,9 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
 
 .vk-service { padding: 1.25rem; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 .vk-service::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--vk-gradient); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
-.vk-service:hover::before { transform: scaleX(1); }
+.vk-service.card-hover:hover::before { transform: scaleX(1); }
 .vk-service .vk-icon-tile { transition: transform .2s ease; }
-.vk-service:hover .vk-icon-tile { transform: scale(1.08) rotate(-4deg); }
+.vk-service.card-hover:hover .vk-icon-tile { transform: scale(1.08) rotate(-4deg); }
 /* Hizmet kartının üstündeki fotoğraf: kartın kenarlarına taşar */
 .vk-service-foto {
     margin: -1.25rem -1.25rem 1rem; height: 170px; overflow: hidden; position: relative;
@@ -307,7 +307,7 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
     background: linear-gradient(180deg, rgba(15, 23, 42, 0) 55%, rgba(15, 23, 42, .25) 100%);
 }
 .vk-service-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
-.vk-service:hover .vk-service-foto img { transform: scale(1.08); }
+.vk-service.card-hover:hover .vk-service-foto img { transform: scale(1.08); }
 .vk-service::before { z-index: 2; }
 /* Fare üzerine gelince fotoğrafın üstünden geçen ışık */
 .vk-service-foto::before {
@@ -315,7 +315,7 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
     background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .35) 50%, rgba(255, 255, 255, 0) 100%);
     transform: skewX(-18deg);
 }
-.vk-service:hover .vk-service-foto::before { animation: vkParilti .9s ease; }
+.vk-service.card-hover:hover .vk-service-foto::before { animation: vkParilti .9s ease; }
 @keyframes vkParilti { to { left: 130%; } }
 /* Fotoğrafın sol üstündeki süre etiketi */
 .vk-foto-sure {

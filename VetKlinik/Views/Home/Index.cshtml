@@ -125,7 +125,7 @@
             {
                 <div class="col-md-4">
                     <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="text-decoration-none text-reset">
-                        <div class="card card-hover vk-appt">
+                        <div class="card vk-appt">
                             <div class="tarih">
                                 <div class="gun">@r.BaslangicZamani.Day</div>
                                 <div class="ay">@r.BaslangicZamani.ToString("MMM")</div>
@@ -151,28 +151,28 @@
     </div>
     <div class="row g-4">
         <div class="col-md-6 col-lg-3">
-            <div class="card vk-feature card-hover">
+            <div class="card vk-feature">
                 <div class="vk-icon-tile"><i class="bi bi-calendar2-check"></i></div>
                 <h3>Online Randevu</h3>
                 <p>Hizmeti ve hekimi seçin, sadece boş saatleri görün. Çakışma olmaz, bekleme olmaz.</p>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
-            <div class="card vk-feature card-hover">
+            <div class="card vk-feature">
                 <div class="vk-icon-tile amber"><i class="bi bi-shield-plus"></i></div>
                 <h3>Aşı Takibi</h3>
                 <p>Aşı geçmişi ve sıradaki dozlar tek ekranda; yaklaşan aşılar otomatik işaretlenir.</p>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
-            <div class="card vk-feature card-hover">
+            <div class="card vk-feature">
                 <div class="vk-icon-tile rose"><i class="bi bi-clipboard2-pulse"></i></div>
                 <h3>Hasta Geçmişi</h3>
                 <p>Her muayene, her aşı, her not kayıt altında. Hekiminiz geçmişi tek bakışta görür.</p>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
-            <div class="card vk-feature card-hover">
+            <div class="card vk-feature">
                 <div class="vk-icon-tile violet"><i class="bi bi-robot"></i></div>
                 <h3>Yapay Zekâ Asistanı</h3>
                 <p>MCP desteğiyle asistanınıza "Pamuk'un sıradaki aşısı ne zaman?" diye sorabilirsiniz.</p>
@@ -197,7 +197,7 @@
             {
                 var h = hizmetler[i];
                 <div class="col-sm-6 col-lg-4">
-                    <div class="card vk-service card-hover">
+                    <div class="card vk-service">
                         <div class="vk-service-foto">
                             <img src="@EnumExtensions.HizmetGorseli(h.Ad)" alt="@h.Ad" loading="lazy" />
                             <span class="vk-foto-sure"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
@@ -265,7 +265,7 @@
             {
                 <div class="col-sm-6 col-lg-4">
                     <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@v.Id" class="text-decoration-none text-reset">
-                        <div class="card vk-vet card-hover">
+                        <div class="card vk-vet">
                             <span class="vk-avatar">@(v.Ad[..1])@(v.Soyad[..1])</span>
                             <h3>Vet. Hek. @v.AdSoyad</h3>
                             <div class="small text-muted mb-3">@v.UzmanlikAlani</div>
