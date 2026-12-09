@@ -166,7 +166,12 @@ işletim sisteminde "hareketi azalt" ayarı açıksa kartlar yalnızca yumuşak 
 **Hizmet kartları:** Her hizmet kartının üstünde hizmete uygun gerçek bir hayvan fotoğrafı ve simgesi bulunur
 (aşı, diş temizliği, muayene, kan tahlili, kısırlaştırma, tırnak kesimi). Fotoğraf ve simge hizmet adına göre
 `EnumExtensions.HizmetGorseli` / `HizmetIkonu` ile seçilir; eşleşmeyen yeni hizmetler için genel bir fotoğraf kullanılır
-(`wwwroot/img/hizmet/`).
+(`wwwroot/img/hizmet/`). Hizmet süresi fotoğrafın üzerinde etiket olarak, simge fotoğrafın alt kenarına binen
+beyaz bir kutuda gösterilir.
+
+**Kart animasyonları:** Sayfa aşağı kaydırıldıkça kartlar (hizmet, veteriner, hayvan, randevu ve ana sayfa kartları)
+aşağıdan sırayla belirir (`wwwroot/js/site.js`, IntersectionObserver). Fare kartın üzerine gelince kart yükselir,
+simge hafifçe zıplar; hizmet kartlarında ayrıca fotoğraf yakınlaşır ve üzerinden bir ışık geçer.
 
 > Fotoğraflar [Unsplash](https://unsplash.com) üzerinden, Unsplash Lisansı ile ücretsiz kullanılmaktadır (`wwwroot/img/`).
 
