@@ -368,10 +368,15 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display
 
 /* ---------- Kimlik doğrulama sayfaları ---------- */
 .vk-auth { max-width: 1040px; margin: 1rem auto; border-radius: 1.5rem; overflow: hidden; background: #fff; border: 1px solid var(--vk-line); box-shadow: var(--vk-shadow); }
-.vk-auth-side { background: var(--vk-gradient); color: #fff; padding: 2.75rem; position: relative; overflow: hidden; height: 100%; }
+.vk-auth-side {
+    color: #fff; padding: 2.75rem; position: relative; overflow: hidden; height: 100%;
+    /* Gerçek fotoğraf + okunurluk için koyu yeşil örtü */
+    background:
+        linear-gradient(160deg, rgba(15, 118, 110, .94) 0%, rgba(13, 148, 136, .86) 55%, rgba(17, 94, 89, .78) 100%),
+        url("../img/hero-gri-kedi.jpg") center / cover no-repeat;
+}
 .vk-auth-side h2 { color: #fff; font-size: 1.6rem; }
 .vk-auth-side p { color: rgba(255, 255, 255, .85); }
-.vk-auth-side .paw { position: absolute; bottom: -40px; right: -30px; font-size: 14rem; color: rgba(255, 255, 255, .08); }
 .vk-auth-side ul { list-style: none; padding: 0; margin: 2rem 0 0; }
 .vk-auth-side li { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: 1.1rem; }
 .vk-auth-side li .bi { width: 32px; height: 32px; border-radius: .6rem; display: grid; place-items: center; background: rgba(255, 255, 255, .16); flex-shrink: 0; }
