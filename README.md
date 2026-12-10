@@ -155,7 +155,8 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 | ![Onay bekleyenler](docs/onay-bekleyenler.jpg) | ![Raporlar](docs/raporlar.jpg) |
 | ![Hayvan detay](docs/hayvan-detay.jpg) | ![Veteriner detay](docs/veteriner-detay.jpg) |
 | ![Hizmetler](docs/hizmetler.jpg) | ![Veterinerler](docs/veterinerler.jpg) |
-| ![Ana sayfa hizmetler](docs/ana-sayfa-hizmetler.jpg) | |
+| ![Ana sayfa hizmetler](docs/ana-sayfa-hizmetler.jpg) | ![Giriş](docs/giris.jpg) |
+| ![Kayıt](docs/kayit.jpg) | |
 
 **Ana sayfa:** Üst bölümde (hero) yedi evcil hayvan fotoğrafından oluşan, üst üste duran ve birkaç saniyede bir
 kendiliğinden dönen bir fotoğraf destesi bulunur (tıklanınca sıradakine geçer, fare üzerindeyken durur).
@@ -172,6 +173,11 @@ beyaz bir kutuda gösterilir.
 **Kart animasyonları:** Sayfa aşağı kaydırıldıkça kartlar (hizmet, veteriner, hayvan, randevu ve ana sayfa kartları)
 aşağıdan sırayla belirir (`wwwroot/js/site.js`, IntersectionObserver). Fare kartın üzerine gelince kart yükselir,
 simge hafifçe zıplar; hizmet kartlarında ayrıca fotoğraf yakınlaşır ve üzerinden bir ışık geçer.
+Ana sayfadaki kartlarda ve düğmelerde bu fare (hover) hareketleri bilinçli olarak kullanılmaz; düğmelerde yalnızca
+renk değişir. Sayfa kaydırıldığında üst menünün altında ince bir gölge belirir.
+
+**Giriş / kayıt sayfaları:** Sol paneldeki arka plan gerçek bir kedi fotoğrafıdır; metnin okunması için üzerine
+koyu yeşil bir örtü uygulanır (`Views/Hesap/_AuthYanPanel.cshtml`, `site.css`).
 
 > Fotoğraflar [Unsplash](https://unsplash.com) üzerinden, Unsplash Lisansı ile ücretsiz kullanılmaktadır (`wwwroot/img/`).
 
