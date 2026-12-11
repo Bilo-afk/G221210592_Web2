@@ -1,3 +1,7 @@
 @{
-    Layout = "_Layout";
+    // Admin, ana sayfa ve hesap sayfaları dışında her yerde yönetim paneli düzenini görür.
+    var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
+    Layout = User.IsInRole(Roller.Admin) && denetleyici is not ("Home" or "Hesap")
+        ? "_AdminLayout"
+        : "_Layout";
 }

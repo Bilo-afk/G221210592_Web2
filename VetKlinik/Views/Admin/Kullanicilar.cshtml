@@ -1,0 +1,66 @@
+@model List<KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var sayilar = (Dictionary<string, int>)ViewBag.Sayilar;
+    var secili = ViewBag.Rol as string;
+    var benimId = ViewBag.BenimId as string;
+    int Sayi(string r) => sayilar.TryGetValue(r, out var s) ? s : 0;
+    string RolAdi(string r) => r == Roller.Admin ? "Yönetici" : r == Roller.Veteriner ? "Veteriner Hekim" : "Üye";
+    string RolSinifi(string r) => r == Roller.Admin ? "admin" : r == Roller.Veteriner ? "vet" : "uye";
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Hesaplar</div>
+        <h1>Kullanıcılar</h1>
+        <p>Sisteme giriş yapabilen tüm hesaplar. Yeni yönetici veya veteriner hekim hesabını buradan açın.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Veterinerler" asp-action="Create" class="btn btn-outline-success"><i class="bi bi-person-badge me-1"></i>Veteriner Hesabı Ekle</a>
+        <a asp-action="YoneticiEkle" class="btn btn-success"><i class="bi bi-shield-plus me-1"></i>Yönetici Ekle</a>
+    </div>
+</div>
+
+<ul class="nav vk-rol-sekme mb-3">
+    <li><a class="@(string.IsNullOrEmpty(secili) ? "active" : "")" asp-action="Kullanicilar">Tümü <span>@ViewBag.Toplam</span></a></li>
+    @foreach (var r in new[] { Roller.Admin, Roller.Veteriner, Roller.Uye })
+    {
+        <li><a class="@(secili == r ? "active" : "")" asp-action="Kullanicilar" asp-route-rol="@r">@RolAdi(r) <span>@Sayi(r)</span></a></li>
+    }
+</ul>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <div class="card-body text-muted small">Bu rolde kullanıcı yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vk-admin-tablo">
+                <thead>
+                    <tr><th>Kullanıcı</th><th>E-posta</th><th>Telefon</th><th>Rol</th><th>Kayıt tarihi</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        var k = s.Kullanici;
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="vk-avatar">@(string.IsNullOrEmpty(k.Ad) ? "?" : k.Ad[..1])</span>
+                                    <span class="fw-semibold">@k.AdSoyad</span>
+                                    @if (k.Id == benimId) { <span class="vk-chip">Siz</span> }
+                                </div>
+                            </td>
+                            <td>@k.Email</td>
+                            <td class="text-nowrap">@(string.IsNullOrEmpty(k.PhoneNumber) ? "—" : k.PhoneNumber)</td>
+                            <td><span class="vk-rol @RolSinifi(s.Rol)">@RolAdi(s.Rol)</span></td>
+                            <td class="text-nowrap text-muted">@k.KayitTarihi.ToString("dd.MM.yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -59,6 +59,10 @@
                     <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 pb-2 pb-xl-0">
                         @if (girisli)
                         {
+                            @if (admin)
+                            {
+                                <a class="btn btn-dark btn-sm vk-panel-btn" asp-controller="Admin" asp-action="Index"><i class="bi bi-shield-lock me-1"></i>Yönetim Paneli</a>
+                            }
                             @if (uye || admin)
                             {
                                 <a class="btn btn-success btn-sm" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus me-1"></i>Randevu Al</a>

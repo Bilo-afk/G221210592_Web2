@@ -547,3 +547,7 @@ code.vk-endpoint { background: #f1f5f9; color: #0f172a; padding: .2rem .45rem; b
     .vk-user-btn > .d-flex { display: none !important; }
     .vk-user-btn { padding-right: .5rem !important; }
 }
+
+/* Admin için sitedeki "Yönetim Paneli" düğmesi (koyu yeşil, paneldeki yan menüyle aynı renk) */
+.vk-panel-btn { background: #0c2f2c; border-color: #0c2f2c; color: #fbbf24; }
+.vk-panel-btn:hover, .vk-panel-btn:focus { background: #123f3b; border-color: #123f3b; color: #fcd34d; }

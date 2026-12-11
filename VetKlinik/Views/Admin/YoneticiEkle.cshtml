@@ -1,0 +1,65 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Yönetici Ekle";
+}
+
+<div class="card vk-form-card">
+    <div class="card-body">
+        <div class="vk-form-head">
+            <div class="vk-icon-tile amber"><i class="bi bi-shield-plus"></i></div>
+            <div>
+                <h1 class="h4 mb-0">Yeni yönetici hesabı</h1>
+                <div class="text-muted small">Bu hesap yönetim paneline tam erişimle giriş yapar.</div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning small d-flex gap-2 align-items-start">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div>Yöneticiler tüm randevuları, hekimleri, hizmetleri ve kullanıcıları yönetebilir. Yalnızca güvendiğiniz kişiler için hesap açın.</div>
+        </div>
+
+        <form asp-action="YoneticiEkle" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Soyad" class="form-label"></label>
+                    <input asp-for="Soyad" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Soyad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="off" placeholder="ornek@vetklinik.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telefon" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                    <input asp-for="Telefon" class="form-control" autocomplete="off" placeholder="05xx xxx xx xx" />
+                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" placeholder="En az 3 karakter" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SifreTekrar" class="form-label"></label>
+                    <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="vk-form-actions">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Yönetici Hesabını Oluştur</button>
+                <a asp-action="Kullanicilar" class="btn btn-outline-success">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

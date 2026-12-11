@@ -1,0 +1,165 @@
+/* =========================================================
+   VetKlinik yönetim paneli (_AdminLayout)
+   Sitenin geri kalanından ayrışan, koyu yeşil yan menülü düzen
+   ========================================================= */
+
+.vk-admin {
+    --vk-admin-yan: 260px;
+    --vk-admin-koyu: #0c2f2c;
+    --vk-admin-koyu-2: #123f3b;
+    --bs-body-bg: #f3f5f7;
+    min-height: 100vh;
+}
+
+/* ---- Yan menü ---- */
+.vk-admin-yan {
+    background: linear-gradient(180deg, var(--vk-admin-koyu) 0%, #0a2624 100%);
+    color: #9fb8b4;
+    display: flex;
+    flex-direction: column;
+}
+@media (min-width: 992px) {
+    .vk-admin-yan {
+        position: fixed; inset: 0 auto 0 0; width: var(--vk-admin-yan);
+        overflow-y: auto; z-index: 1030;
+    }
+    .vk-admin-govde { margin-left: var(--vk-admin-yan); }
+}
+@media (max-width: 991.98px) {
+    .vk-admin-yan.offcanvas-lg { --bs-offcanvas-width: 280px; background: var(--vk-admin-koyu); }
+}
+
+.vk-admin-marka {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+.vk-admin-marka .vk-logo { background: rgba(255, 255, 255, .12); color: #5eead4; box-shadow: none; }
+.vk-admin-etiket {
+    display: inline-block; margin-top: .15rem;
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: #fbbf24;
+}
+
+.vk-admin-menu { padding: 1rem .75rem; flex: 1; }
+.vk-admin-menu .baslik {
+    font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: #5f7f7a; padding: 1rem .75rem .4rem;
+}
+.vk-admin-menu .baslik:first-child { padding-top: 0; }
+.vk-admin-menu a {
+    display: flex; align-items: center; gap: .7rem;
+    padding: .6rem .75rem; margin-bottom: .15rem; border-radius: .6rem;
+    color: #c4d6d3; font-weight: 600; font-size: .9rem; text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+.vk-admin-menu a .bi { font-size: 1.05rem; width: 1.2rem; text-align: center; color: #6fa59d; }
+.vk-admin-menu a:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+.vk-admin-menu a.active { background: var(--vk-admin-koyu-2); color: #fff; box-shadow: inset 3px 0 0 #2dd4bf; }
+.vk-admin-menu a.active .bi { color: #5eead4; }
+.vk-admin-menu .sayac {
+    margin-left: auto; min-width: 1.5rem; padding: .1rem .45rem; border-radius: 2rem;
+    background: #fbbf24; color: #3b2a04; font-size: .72rem; font-weight: 800; text-align: center;
+}
+
+.vk-admin-alt { padding: 1rem .75rem 1.25rem; border-top: 1px solid rgba(255, 255, 255, .07); }
+.vk-admin-site {
+    display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; margin-bottom: .75rem;
+    color: #9fb8b4; font-size: .85rem; font-weight: 600; text-decoration: none; border-radius: .6rem;
+}
+.vk-admin-site:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.vk-admin-kisi {
+    display: flex; align-items: center; gap: .65rem; padding: .65rem .75rem;
+    background: rgba(255, 255, 255, .05); border-radius: .75rem;
+}
+.vk-admin-kisi .vk-avatar { background: #fbbf24; color: #3b2a04; flex-shrink: 0; }
+.vk-admin-cikis { color: #9fb8b4; border: 0; }
+.vk-admin-cikis:hover { color: #fda4af; }
+
+/* ---- Üst çubuk ---- */
+.vk-admin-ust {
+    position: sticky; top: 0; z-index: 1020;
+    display: flex; align-items: center; gap: 1rem;
+    padding: .85rem 2rem; background: #fff; border-bottom: 1px solid var(--vk-line);
+}
+.vk-admin-yol { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--vk-brand); }
+.vk-admin-sayfa { font-weight: 800; color: var(--vk-ink); font-size: 1.05rem; }
+.vk-admin-rozet {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .3rem .7rem; border-radius: 2rem;
+    background: var(--vk-admin-koyu); color: #fbbf24; font-size: .75rem; font-weight: 700;
+}
+
+.vk-admin-icerik { padding: 1.75rem 2rem 3rem; max-width: 1400px; }
+@media (max-width: 575.98px) {
+    .vk-admin-ust { padding: .75rem 1rem; }
+    .vk-admin-icerik { padding: 1.25rem 1rem 2.5rem; }
+}
+
+/* Panel içinde sayfa başlıkları biraz daha sade */
+.vk-admin .vk-page-head { margin-bottom: 1.5rem; }
+.vk-admin .card { border-color: #e6eaee; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+
+/* ---- Kontrol paneli ---- */
+.vk-kpi { padding: 1.1rem 1.25rem; height: 100%; }
+.vk-kpi .ust { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+.vk-kpi .etiket { font-size: .8rem; font-weight: 600; color: var(--vk-muted); }
+.vk-kpi .deger { font-size: 1.75rem; font-weight: 800; color: var(--vk-ink); line-height: 1; }
+.vk-kpi .alt { font-size: .78rem; color: var(--vk-muted); margin-top: .4rem; }
+.vk-kpi .vk-icon-tile { width: 38px; height: 38px; font-size: 1.05rem; }
+.vk-kpi.vurgu { background: var(--vk-admin-koyu); border-color: var(--vk-admin-koyu); }
+.vk-kpi.vurgu .etiket, .vk-kpi.vurgu .alt { color: #9fb8b4; }
+.vk-kpi.vurgu .deger { color: #fff; }
+.vk-kpi.vurgu .vk-icon-tile { background: rgba(251, 191, 36, .15); color: #fbbf24; border-color: transparent; }
+
+.vk-panel-baslik { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.vk-panel-baslik h2 { font-size: 1rem; font-weight: 800; margin: 0; }
+
+.vk-admin-tablo { margin: 0; }
+.vk-admin-tablo th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--vk-muted);
+    font-weight: 700; background: #f8fafb; border-bottom-width: 1px; white-space: nowrap;
+}
+.vk-admin-tablo td { vertical-align: middle; font-size: .9rem; }
+.vk-admin-tablo .saat { font-weight: 800; color: var(--vk-ink); font-variant-numeric: tabular-nums; }
+
+.vk-bekleyen { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-bottom: 1px solid #eef1f4; }
+.vk-bekleyen:last-child { border-bottom: 0; padding-bottom: 0; }
+.vk-bekleyen .tarih {
+    flex-shrink: 0; width: 52px; text-align: center; border-radius: .6rem; padding: .35rem 0;
+    background: var(--vk-accent-light); color: #92400e; line-height: 1.1;
+}
+.vk-bekleyen .tarih b { display: block; font-size: 1.05rem; }
+.vk-bekleyen .tarih small { font-size: .68rem; font-weight: 700; text-transform: uppercase; }
+
+/* Haftalık doluluk çubukları */
+.vk-hafta { display: grid; grid-template-columns: repeat(7, 1fr); gap: .6rem; align-items: end; height: 160px; }
+.vk-hafta .sutun { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .35rem; }
+.vk-hafta .cubuk { width: 100%; max-width: 38px; border-radius: .45rem .45rem .2rem .2rem; background: #cdebe7; min-height: 4px; }
+.vk-hafta .sutun.bugun .cubuk { background: var(--vk-brand); }
+.vk-hafta .sayi { font-size: .78rem; font-weight: 800; color: var(--vk-ink); }
+.vk-hafta .gun { font-size: .72rem; font-weight: 700; color: var(--vk-muted); }
+.vk-hafta .sutun.bugun .gun { color: var(--vk-brand-dark); }
+
+.vk-hizli a {
+    display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: .7rem;
+    border: 1px solid var(--vk-line); color: var(--vk-ink); font-weight: 600; font-size: .9rem; text-decoration: none;
+    background: #fff;
+}
+.vk-hizli a:hover { border-color: #99f6e4; background: var(--vk-brand-50); }
+.vk-hizli a .bi { color: var(--vk-brand); font-size: 1.1rem; }
+
+/* ---- Kullanıcılar ---- */
+.vk-rol-sekme { gap: .4rem; }
+.vk-rol-sekme a {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .85rem; border-radius: 2rem;
+    border: 1px solid var(--vk-line); background: #fff; color: #475569; font-size: .85rem; font-weight: 600; text-decoration: none;
+}
+.vk-rol-sekme a span { font-size: .72rem; font-weight: 800; color: var(--vk-muted); }
+.vk-rol-sekme a.active { background: var(--vk-admin-koyu); border-color: var(--vk-admin-koyu); color: #fff; }
+.vk-rol-sekme a.active span { color: #fbbf24; }
+
+.vk-rol { display: inline-block; padding: .25rem .65rem; border-radius: 2rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.vk-rol.admin { background: var(--vk-admin-koyu); color: #fbbf24; }
+.vk-rol.vet { background: #ccfbf1; color: #0f766e; }
+.vk-rol.uye { background: #f1f5f9; color: #475569; }

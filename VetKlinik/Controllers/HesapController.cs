@@ -38,6 +38,11 @@ public class HesapController : Controller
 
         if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             return Redirect(model.ReturnUrl);
+
+        // Admin doğrudan yönetim paneline gider
+        var kullanici = await _userManager.FindByEmailAsync(model.Email.Trim());
+        if (kullanici is not null && await _userManager.IsInRoleAsync(kullanici, Roller.Admin))
+            return RedirectToAction("Index", "Admin");
         return RedirectToAction("Index", "Home");
     }
 

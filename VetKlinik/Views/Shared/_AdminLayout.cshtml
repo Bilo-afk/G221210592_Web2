@@ -1,0 +1,105 @@
+@using Microsoft.EntityFrameworkCore
+@inject VetKlinik.Data.AppDbContext Db
+@* Yönetim paneli düzeni: yalnızca Admin rolüyle açılan sayfalarda kullanılır (_ViewStart). *@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var eylem = ViewContext.RouteData.Values["action"]?.ToString();
+    // Admin denetleyicisinde "Kontrol Paneli" ve "Kullanıcılar" ayrı menü öğeleri
+    var hesapSayfasi = ctrl == "Admin" && eylem is "Kullanicilar" or "YoneticiEkle";
+    string Aktif(string c) => ctrl == c && !(c == "Admin" && hesapSayfasi) ? "active" : "";
+    var email = User.Identity?.Name ?? "";
+    var basHarf = email.Length > 0 ? email[..1].ToUpperInvariant() : "?";
+    var simdi = DateTime.Now;
+    var bekleyen = await Db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor && r.BaslangicZamani > simdi);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] - VetKlinik Yönetim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23134e4a'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white'>🐾</text></svg>" />
+</head>
+<body class="vk-admin">
+    <aside class="vk-admin-yan offcanvas-lg offcanvas-start" tabindex="-1" id="adminMenu" aria-labelledby="adminMenuBaslik">
+        <div class="vk-admin-marka">
+            <a asp-controller="Admin" asp-action="Index" class="d-flex align-items-center gap-2 text-decoration-none" id="adminMenuBaslik">
+                <span class="vk-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span class="lh-sm">
+                    <span class="d-block fw-bold text-white">VetKlinik</span>
+                    <span class="vk-admin-etiket">Yönetim Paneli</span>
+                </span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminMenu" aria-label="Menüyü kapat"></button>
+        </div>
+
+        <nav class="vk-admin-menu" aria-label="Yönetim menüsü">
+            <div class="baslik">Genel</div>
+            <a class="@Aktif("Admin")" asp-controller="Admin" asp-action="Index"><i class="bi bi-grid-1x2"></i>Kontrol Paneli</a>
+            <a class="@Aktif("RandevuYonetimi")" asp-controller="RandevuYonetimi" asp-action="Index">
+                <i class="bi bi-hourglass-split"></i>Onay Bekleyenler
+                @if (bekleyen > 0) { <span class="sayac">@bekleyen</span> }
+            </a>
+            <a class="@Aktif("Randevular")" asp-controller="Randevular" asp-action="Index" asp-route-zaman="tumu"><i class="bi bi-calendar3"></i>Randevular</a>
+            <a class="@Aktif("Raporlar")" asp-controller="Raporlar" asp-action="Index"><i class="bi bi-bar-chart-line"></i>Raporlar</a>
+
+            <div class="baslik">Klinik</div>
+            <a class="@Aktif("Veterinerler")" asp-controller="Veterinerler" asp-action="Index"><i class="bi bi-person-badge"></i>Veterinerler</a>
+            <a class="@Aktif("Hizmetler")" asp-controller="Hizmetler" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Hizmetler</a>
+            <a class="@Aktif("Hayvanlar")" asp-controller="Hayvanlar" asp-action="Index"><i class="bi bi-hearts"></i>Hayvanlar</a>
+            <a class="@Aktif("AsiKayitlari")" asp-controller="AsiKayitlari" asp-action="Index"><i class="bi bi-shield-plus"></i>Aşı Takvimi</a>
+
+            <div class="baslik">Hesaplar</div>
+            <a class="@(hesapSayfasi ? "active" : "")" asp-controller="Admin" asp-action="Kullanicilar"><i class="bi bi-people"></i>Kullanıcılar</a>
+        </nav>
+
+        <div class="vk-admin-alt">
+            <a asp-controller="Home" asp-action="Index" class="vk-admin-site"><i class="bi bi-box-arrow-up-right"></i>Siteyi görüntüle</a>
+            <div class="vk-admin-kisi">
+                <span class="vk-avatar">@basHarf</span>
+                <span class="min-w-0 lh-sm">
+                    <span class="d-block text-white small fw-semibold text-truncate">@email</span>
+                    <span class="d-block small">Yönetici</span>
+                </span>
+                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="ms-auto">
+                    <button type="submit" class="btn btn-sm vk-admin-cikis" title="Çıkış yap" aria-label="Çıkış yap"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="vk-admin-govde">
+        <header class="vk-admin-ust">
+            <button class="btn btn-sm btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-label="Menüyü aç">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <div class="min-w-0">
+                <div class="vk-admin-yol"><i class="bi bi-shield-lock me-1"></i>Yönetim Paneli</div>
+                <div class="vk-admin-sayfa text-truncate">@ViewData["Title"]</div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="d-none d-md-inline small text-muted"><i class="bi bi-calendar3 me-1"></i>@DateTime.Today.ToString("dd MMMM yyyy, dddd")</span>
+                <span class="vk-admin-rozet"><i class="bi bi-shield-check"></i>Admin</span>
+            </div>
+        </header>
+
+        <main class="vk-admin-icerik">
+            <partial name="_Bildirimler" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
