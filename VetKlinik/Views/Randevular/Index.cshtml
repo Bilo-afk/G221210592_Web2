@@ -50,7 +50,7 @@
 @if (Model.Count == 0)
 {
     <div class="card vk-empty-card">
-        <div class="vk-icon-tile"><i class="bi bi-calendar-x"></i></div>
+        <img src="~/img/hero-labrador.jpg" alt="" class="vk-empty-foto" aria-hidden="true" />
         <h2>Randevu bulunamadı</h2>
         <p>@(zaman == "yaklasan" ? "Yaklaşan bir randevu yok." : "Seçtiğiniz filtrelere uygun randevu yok.")</p>
         @if (User.IsInRole(Roller.Uye)) { <a asp-action="Create" class="btn btn-success">Hemen randevu al</a> }

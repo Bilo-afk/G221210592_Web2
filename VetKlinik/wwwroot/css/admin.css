@@ -163,3 +163,51 @@
 .vk-rol.admin { background: var(--vk-admin-koyu); color: #fbbf24; }
 .vk-rol.vet { background: #ccfbf1; color: #0f766e; }
 .vk-rol.uye { background: #f1f5f9; color: #475569; }
+
+/* ---- Kontrol paneli karşılama bandı (hayvan fotoğraflı) ---- */
+.vk-admin-karsilama {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+    padding: 2rem 2.25rem; border-radius: 1.25rem; color: #fff;
+    background: linear-gradient(120deg, var(--vk-admin-koyu) 0%, #115e59 60%, #0f766e 100%);
+}
+.vk-admin-karsilama::before {
+    content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(94, 234, 212, .22), transparent 65%);
+}
+.vk-admin-karsilama .metin { position: relative; max-width: 520px; }
+.vk-admin-karsilama .selam { color: #fbbf24; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .4rem; }
+.vk-admin-karsilama h1 { color: #fff; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; margin: 0 0 .4rem; }
+.vk-admin-karsilama p { color: rgba(255, 255, 255, .78); margin-bottom: 1.25rem; }
+.vk-admin-karsilama .btn-light { color: var(--vk-admin-koyu); font-weight: 700; }
+
+/* Üst üste binen yuvarlak fotoğraflar */
+.vk-pati-yigin { position: relative; flex-shrink: 0; width: 300px; height: 170px; }
+.vk-pati-yigin img {
+    position: absolute; border-radius: 50%; object-fit: cover;
+    border: 4px solid rgba(255, 255, 255, .9); box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .5);
+    opacity: 0; animation: vkPatiGiris .7s cubic-bezier(.2, .9, .3, 1.2) forwards, vkPatiSuzul 6s ease-in-out infinite;
+}
+.vk-pati-yigin .f1 { width: 128px; height: 128px; left: 86px; top: 18px; z-index: 3; animation-delay: .05s, .8s; }
+.vk-pati-yigin .f2 { width: 92px; height: 92px; left: 10px; top: 40px; z-index: 2; animation-delay: .2s, 1.6s; }
+.vk-pati-yigin .f3 { width: 96px; height: 96px; left: 196px; top: 6px; z-index: 2; animation-delay: .35s, 2.4s; }
+.vk-pati-yigin .f4 { width: 72px; height: 72px; left: 210px; top: 98px; z-index: 4; animation-delay: .5s, 3.2s; }
+.vk-pati-not {
+    position: absolute; left: 0; bottom: 0; z-index: 5;
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .75rem; border-radius: 2rem; background: #fff; color: var(--vk-admin-koyu);
+    font-size: .78rem; font-weight: 700; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .4);
+    opacity: 0; animation: vkPatiGiris .6s ease .7s forwards;
+}
+.vk-pati-not .bi { color: #e11d48; }
+
+@keyframes vkPatiGiris { from { opacity: 0; transform: translateY(14px) scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes vkPatiSuzul { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+@media (max-width: 767.98px) {
+    .vk-admin-karsilama { padding: 1.5rem; }
+    .vk-pati-yigin { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vk-pati-yigin img, .vk-pati-not { animation: none; opacity: 1; }
+}

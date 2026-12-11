@@ -7,11 +7,17 @@
     var bugun = DateTime.Today;
 }
 
-<div class="vk-page-head">
+<div class="vk-page-head vk-head-foto">
     <div>
         <div class="vk-eyebrow">Online randevu</div>
         <h1>Randevu Al</h1>
         <p>Hayvanınızı, hizmeti ve veterineri seçin; size uygun boş saatler otomatik listelenir.</p>
+    </div>
+    @* Başlığın sağında küçük fotoğraf şeridi (wwwroot/img) *@
+    <div class="vk-foto-serit d-none d-md-flex" aria-hidden="true">
+        <img src="~/img/hero-muayene.jpg" alt="" />
+        <img src="~/img/hero-yavru-kedi.jpg" alt="" />
+        <img src="~/img/hero-labrador.jpg" alt="" />
     </div>
 </div>
 
@@ -38,7 +44,7 @@
                                 <label class="vk-choice">
                                     <input type="radio" name="HayvanId" value="@h.Id" data-ad="@h.Ad" @(Model.HayvanId == h.Id || hayvanlar.Count == 1 ? "checked" : "") />
                                     <span class="icerik">
-                                        <span class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(h.Tur)</span>
+                                        <partial name="_HayvanAvatar" model='(h.Id, h.Tur, "")' />
                                         <span class="min-w-0">
                                             <span class="baslik d-block text-truncate">@h.Ad</span>
                                             <span class="alt d-block text-truncate">@(admin ? h.Sahip?.AdSoyad : $"{h.Tur} · {h.Yas}")</span>

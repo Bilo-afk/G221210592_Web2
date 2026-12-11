@@ -21,7 +21,7 @@
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card vk-profile mb-4">
-            <div class="vk-pet-icon lg" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "lg")' />
             <h1>@Model.Ad</h1>
             <div class="text-muted mb-3">@Model.Tur@(string.IsNullOrEmpty(Model.Irk) ? "" : " · " + Model.Irk)</div>
             <div class="row g-2 mb-3">

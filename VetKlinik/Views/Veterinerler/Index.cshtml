@@ -17,6 +17,14 @@
     {
         <a asp-action="Create" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Yeni Veteriner</a>
     }
+    else
+    {
+        <div class="vk-foto-serit d-none d-md-flex" aria-hidden="true">
+            <img src="~/img/hero-veteriner.jpg" alt="" />
+            <img src="~/img/hero-kedi.jpg" alt="" />
+            <img src="~/img/hero-kopek.jpg" alt="" />
+        </div>
+    }
 </div>
 
 @if (Model.Count == 0)

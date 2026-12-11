@@ -50,6 +50,24 @@ public static class EnumExtensions
 
     public static string TL(this decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 
+    private static readonly string[] KediGorselleri = { "hero-kedi.jpg", "hero-gri-kedi.jpg", "hero-yavru-kedi.jpg" };
+    private static readonly string[] KopekGorselleri = { "hero-kopek.jpg", "hero-labrador.jpg" };
+
+    /// <summary>
+    /// Kedi ve köpekler için temsili fotoğraf (/img/...). Aynı türdeki hayvanlar farklı görünsün diye
+    /// Id'ye göre sırayla seçilir. Diğer türlerde null döner (emoji kullanılır).
+    /// </summary>
+    public static string? TurGorseli(string? tur, int id = 0)
+    {
+        var liste = (tur ?? "").Trim().ToLower(Tr) switch
+        {
+            "kedi" => KediGorselleri,
+            "köpek" => KopekGorselleri,
+            _ => null
+        };
+        return liste is null ? null : "/img/" + liste[Math.Abs(id) % liste.Length];
+    }
+
     /// <summary>Hizmet adına göre Bootstrap simgesi.</summary>
     public static string HizmetIkonu(string? ad)
     {
