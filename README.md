@@ -182,6 +182,12 @@ renk değişir. Sayfa kaydırıldığında üst menünün altında ince bir göl
 **Giriş / kayıt sayfaları:** Sol paneldeki arka plan gerçek bir kedi fotoğrafıdır; metnin okunması için üzerine
 koyu yeşil bir örtü uygulanır (`Views/Hesap/_AuthYanPanel.cshtml`, `site.css`).
 
+**Hayvan fotoğrafları:** Kedi ve köpek kayıtlarında emoji yerine temsili bir fotoğraf gösterilir (hayvan kartları,
+hayvan detayı, randevu alma ve randevu detayı); aynı türdeki hayvanlar Id'ye göre farklı fotoğraf alır
+(`EnumExtensions.TurGorseli`, `Views/Shared/_HayvanAvatar.cshtml`). Diğer türlerde emoji kullanılmaya devam eder.
+"Randevu Al" ve "Veterinerler" sayfa başlıklarının yanında küçük bir fotoğraf şeridi, boş liste ve hata sayfalarında ise
+simge yerine yuvarlak bir fotoğraf bulunur.
+
 **Yönetim paneli:** Admin giriş yaptığında doğrudan `/Admin` kontrol paneline yönlendirilir. Admin, ana sayfa ve
 giriş/kayıt sayfaları dışındaki tüm sayfaları sitenin geri kalanından ayrışan ayrı bir düzende görür
 (`Views/Shared/_AdminLayout.cshtml`, `wwwroot/css/admin.css`; seçim `Views/_ViewStart.cshtml` içinde role göre yapılır):
@@ -189,7 +195,8 @@ koyu yeşil yan menü (Genel / Klinik / Hesaplar), üstte "Yönetim Paneli" baş
 talep sayısını gösteren sayaç. Mobilde yan menü ☰ düğmesiyle açılır. Veteriner ve üye hesapları normal site düzenini
 kullanmaya devam eder; admin ana sayfaya döndüğünde menüde "Yönetim Paneli" düğmesi görünür.
 
-- **Kontrol paneli** (`AdminController.Index`): onay bekleyen talep, bugünkü randevu, bu ayın cirosu ve üye sayısı;
+- **Kontrol paneli** (`AdminController.Index`): üstte hayvan fotoğraflı bir karşılama bandı (fotoğraflar sayfa açılırken
+  sırayla belirir ve hafifçe süzülür; sayılar `wwwroot/js/admin.js` ile 0'dan sayarak gelir), onay bekleyen talep, bugünkü randevu, bu ayın cirosu ve üye sayısı;
   bugünkü program tablosu (başlamış randevuyu "tamamlandı" işaretleme), onay bekleyen taleplerin buradan onaylanıp
   reddedilmesi, önümüzdeki 7 günün doluluk grafiği, hızlı işlemler ve hekimlerin günlük randevu sayıları.
 - **Kullanıcılar** (`/Admin/Kullanicilar`): sisteme giriş yapabilen tüm hesaplar, role göre filtrelenebilir.
