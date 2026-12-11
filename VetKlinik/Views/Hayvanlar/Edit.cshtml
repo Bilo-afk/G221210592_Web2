@@ -6,7 +6,7 @@
 <div class="card vk-form-card">
     <div class="card-body">
         <div class="vk-form-head">
-            <div class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "")' />
             <div>
                 <h1 class="h4 mb-0">Hayvan Düzenle</h1>
                 <div class="text-muted small">@Model.Ad</div>

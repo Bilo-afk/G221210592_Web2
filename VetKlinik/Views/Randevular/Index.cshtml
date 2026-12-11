@@ -70,7 +70,7 @@ else
                 </div>
                 <div class="min-w-0">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <span class="fw-bold">@EnumExtensions.TurEmoji(r.Hayvan?.Tur) @r.Hayvan?.Ad</span>
+                        <span class="fw-bold d-inline-flex align-items-center gap-2"><partial name="_HayvanAvatar" model='(r.HayvanId, r.Hayvan?.Tur, "xs")' />@r.Hayvan?.Ad</span>
                         <span class="vk-durum @r.Durum">@r.Durum.Goster()</span>
                     </div>
                     <div class="text-muted small">

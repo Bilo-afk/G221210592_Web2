@@ -67,7 +67,7 @@ else
                         <tr>
                             <td>
                                 <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@a.HayvanId" class="d-flex align-items-center gap-2 text-decoration-none text-body">
-                                    <span class="vk-pet-icon" style="width:36px;height:36px;font-size:1.05rem" aria-hidden="true">@EnumExtensions.TurEmoji(a.Hayvan?.Tur)</span>
+                                    <partial name="_HayvanAvatar" model='(a.HayvanId, a.Hayvan?.Tur, "sm")' />
                                     <span><span class="fw-semibold d-block">@a.Hayvan?.Ad</span><span class="small text-muted">@a.Hayvan?.Tur</span></span>
                                 </a>
                             </td>

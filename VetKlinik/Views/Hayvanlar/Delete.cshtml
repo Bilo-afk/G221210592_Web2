@@ -6,7 +6,7 @@
 
 <div class="card vk-form-card" style="max-width: 560px">
     <div class="card-body text-center">
-        <div class="vk-pet-icon lg" aria-hidden="true">@EnumExtensions.TurEmoji(Model.Tur)</div>
+        <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "lg")' />
         <h1 class="h4">@(aktifRandevu > 0 ? $"{Model.Ad} şu an silinemez" : $"{Model.Ad} silinsin mi?")</h1>
         <p class="text-muted">@Model.Tur@(string.IsNullOrEmpty(Model.Irk) ? "" : " · " + Model.Irk) · Sahibi: @Model.Sahip?.AdSoyad</p>
         @if (aktifRandevu > 0)

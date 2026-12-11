@@ -7,7 +7,7 @@
 <div class="card vk-form-card" style="max-width: 680px">
     <div class="card-body">
         <div class="vk-form-head">
-            <div class="vk-pet-icon" aria-hidden="true">@EnumExtensions.TurEmoji(hayvan.Tur)</div>
+            <partial name="_HayvanAvatar" model='(hayvan.Id, hayvan.Tur, "")' />
             <div>
                 <h1 class="h4 mb-0">Aşı Kaydı Ekle</h1>
                 <div class="text-muted small"><i class="bi bi-shield-plus me-1"></i>@hayvan.Ad · @hayvan.Tur</div>
