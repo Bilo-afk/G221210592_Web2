@@ -61,6 +61,8 @@ oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel ar
 | Randevu onaylama / reddetme / tamamlama | | | ✓ (kendi) | ✓ |
 | Randevu iptali | | ✓ (başlamadan önce) | ✓ | ✓ |
 | Raporlar ve rapor API'si | | | | ✓ |
+| Yönetim paneli (`/Admin`), kullanıcı listesi | | | | ✓ |
+| Yeni yönetici / veteriner hekim hesabı açma | | | | ✓ |
 
 ## Veritabanı Modeli
 
@@ -156,7 +158,8 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 | ![Hayvan detay](docs/hayvan-detay.jpg) | ![Veteriner detay](docs/veteriner-detay.jpg) |
 | ![Hizmetler](docs/hizmetler.jpg) | ![Veterinerler](docs/veterinerler.jpg) |
 | ![Ana sayfa hizmetler](docs/ana-sayfa-hizmetler.jpg) | ![Giriş](docs/giris.jpg) |
-| ![Kayıt](docs/kayit.jpg) | |
+| ![Kayıt](docs/kayit.jpg) | ![Yönetim paneli](docs/admin-panel.jpg) |
+| ![Kullanıcılar](docs/admin-kullanicilar.jpg) | ![Yönetici ekle](docs/admin-yonetici-ekle.jpg) |
 
 **Ana sayfa:** Üst bölümde (hero) yedi evcil hayvan fotoğrafından oluşan, üst üste duran ve birkaç saniyede bir
 kendiliğinden dönen bir fotoğraf destesi bulunur (tıklanınca sıradakine geçer, fare üzerindeyken durur).
@@ -179,6 +182,21 @@ renk değişir. Sayfa kaydırıldığında üst menünün altında ince bir göl
 **Giriş / kayıt sayfaları:** Sol paneldeki arka plan gerçek bir kedi fotoğrafıdır; metnin okunması için üzerine
 koyu yeşil bir örtü uygulanır (`Views/Hesap/_AuthYanPanel.cshtml`, `site.css`).
 
+**Yönetim paneli:** Admin giriş yaptığında doğrudan `/Admin` kontrol paneline yönlendirilir. Admin, ana sayfa ve
+giriş/kayıt sayfaları dışındaki tüm sayfaları sitenin geri kalanından ayrışan ayrı bir düzende görür
+(`Views/Shared/_AdminLayout.cshtml`, `wwwroot/css/admin.css`; seçim `Views/_ViewStart.cshtml` içinde role göre yapılır):
+koyu yeşil yan menü (Genel / Klinik / Hesaplar), üstte "Yönetim Paneli" başlığı ve **Admin** rozeti, onay bekleyen
+talep sayısını gösteren sayaç. Mobilde yan menü ☰ düğmesiyle açılır. Veteriner ve üye hesapları normal site düzenini
+kullanmaya devam eder; admin ana sayfaya döndüğünde menüde "Yönetim Paneli" düğmesi görünür.
+
+- **Kontrol paneli** (`AdminController.Index`): onay bekleyen talep, bugünkü randevu, bu ayın cirosu ve üye sayısı;
+  bugünkü program tablosu (başlamış randevuyu "tamamlandı" işaretleme), onay bekleyen taleplerin buradan onaylanıp
+  reddedilmesi, önümüzdeki 7 günün doluluk grafiği, hızlı işlemler ve hekimlerin günlük randevu sayıları.
+- **Kullanıcılar** (`/Admin/Kullanicilar`): sisteme giriş yapabilen tüm hesaplar, role göre filtrelenebilir.
+- **Yönetici ekle** (`/Admin/YoneticiEkle`): yalnızca mevcut bir admin, "Admin" rolünde yeni bir hesap açabilir.
+- **Veteriner hekim hesabı:** "Veteriner Hesabı Ekle" düğmesi veteriner formunu açar; e-posta ve "Giriş Hesabı Şifresi"
+  doldurulursa hekim kaydıyla birlikte "Veteriner" rolünde giriş hesabı da oluşturulur, ardından çalışma saatleri tanımlanır.
+
 > Fotoğraflar [Unsplash](https://unsplash.com) üzerinden, Unsplash Lisansı ile ücretsiz kullanılmaktadır (`wwwroot/img/`).
 
 ## Proje Yapısı
@@ -193,5 +211,5 @@ VetKlinik/
 ├── Services/           RandevuServisi (iş kuralları)
 ├── ViewModels/         Form modelleri
 ├── Views/              Razor görünümleri
-└── wwwroot/            CSS, JavaScript (jQuery), img/ (ana sayfa fotoğrafları)
+└── wwwroot/            CSS (site.css, admin.css), JavaScript (jQuery), img/ (ana sayfa fotoğrafları)
 ```
