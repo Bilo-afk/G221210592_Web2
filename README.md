@@ -60,6 +60,7 @@ oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel ar
 | Randevu alma | | ✓ | | ✓ |
 | Randevu onaylama / reddetme / tamamlama | | | ✓ (kendi) | ✓ |
 | Randevu iptali | | ✓ (başlamadan önce) | ✓ | ✓ |
+| Tamamlanan randevuya muayene notu girme | | (okur) | ✓ (kendi) | ✓ |
 | Raporlar ve rapor API'si | | | | ✓ |
 | Yönetim paneli (`/Admin`), kullanıcı listesi | | | | ✓ |
 | Yeni yönetici / veteriner hekim hesabı açma | | | | ✓ |

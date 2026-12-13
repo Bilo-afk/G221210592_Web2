@@ -46,6 +46,14 @@ public class Randevu
     [Display(Name = "Notlar")]
     public string? Notlar { get; set; }
 
+    /// <summary>Randevu tamamlandıktan sonra veteriner hekimin girdiği muayene notu (bulgular, tedavi, öneriler).</summary>
+    [StringLength(2000, ErrorMessage = "Muayene notu en fazla {1} karakter olabilir.")]
+    [Display(Name = "Muayene Notu")]
+    public string? MuayeneNotu { get; set; }
+
+    [Display(Name = "Muayene Notu Tarihi")]
+    public DateTime? MuayeneNotuTarihi { get; set; }
+
     [Display(Name = "Oluşturulma Zamanı")]
     public DateTime OlusturmaZamani { get; set; } = DateTime.Now;
 

@@ -395,6 +395,13 @@ namespace VetKlinik.Data.Migrations
                     b.Property<int>("HizmetId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MuayeneNotu")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("MuayeneNotuTarihi")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Notlar")
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");

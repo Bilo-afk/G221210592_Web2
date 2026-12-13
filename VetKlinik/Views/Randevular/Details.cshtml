@@ -84,6 +84,45 @@
                 }
             </div>
         </div>
+
+        @* ---- Muayene notu: tamamlanan randevuda hekim girer, sahibi okur ---- *@
+        @if (Model.Durum == RandevuDurumu.Tamamlandi)
+        {
+            <div class="card mt-4 vk-muayene-notu">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-success me-2"></i>Muayene Notu</h2>
+                        @if (Model.MuayeneNotuTarihi.HasValue)
+                        {
+                            <span class="small text-muted">@Model.MuayeneNotuTarihi.Value.ToString("dd.MM.yyyy HH:mm") · Vet. Hek. @Model.Veteriner?.AdSoyad</span>
+                        }
+                    </div>
+
+                    @if (yonetebilir)
+                    {
+                        <form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post">
+                            <label for="muayeneNotu" class="visually-hidden">Muayene notu</label>
+                            <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="5" maxlength="2000"
+                                      data-val="true" data-val-length="Muayene notu en fazla 2000 karakter olabilir." data-val-length-max="2000"
+                                      placeholder="Bulgular, uygulanan tedavi, reçete ve kontrol önerileri...">@Model.MuayeneNotu</textarea>
+                            <span class="text-danger small" data-valmsg-for="muayeneNotu" data-valmsg-replace="true"></span>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="small text-muted"><span data-sayac-hedef="#muayeneNotu">@(Model.MuayeneNotu?.Length ?? 0)</span> / 2000</span>
+                                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-save me-1"></i>Notu Kaydet</button>
+                            </div>
+                        </form>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                    {
+                        <div class="vk-not-metni">@Model.MuayeneNotu</div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Hekim henüz muayene notu girmedi.</p>
+                    }
+                </div>
+            </div>
+        }
     </div>
 
     <div class="col-lg-4">
@@ -144,3 +183,14 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Muayene notu karakter sayacı
+        $('[data-sayac-hedef]').each(function () {
+            const $sayac = $(this), $alan = $($sayac.data('sayac-hedef'));
+            $alan.on('input', () => $sayac.text($alan.val().length));
+        });
+    </script>
+}

@@ -141,6 +141,10 @@
                             <div class="flex-grow-1 min-w-0">
                                 <div class="fw-semibold text-truncate">@r.Hizmet?.Ad</div>
                                 <div class="small text-muted text-truncate">Vet. Hek. @r.Veteriner?.AdSoyad</div>
+                                @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                                {
+                                    <div class="small text-truncate mt-1" title="@r.MuayeneNotu"><i class="bi bi-clipboard2-pulse text-success me-1"></i>@r.MuayeneNotu</div>
+                                }
                             </div>
                             <span class="vk-durum @r.Durum">@r.Durum.Goster()</span>
                         </a>

@@ -580,3 +580,7 @@ img.vk-pet-foto.xs { border-width: 1px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .vk-foto-serit img { animation: none; opacity: 1; } }
+
+/* Muayene notu (randevu detayı) */
+.vk-muayene-notu { border-left: 4px solid var(--vk-brand); }
+.vk-not-metni { white-space: pre-line; background: var(--vk-brand-50); border-radius: .75rem; padding: 1rem 1.1rem; line-height: 1.6; }

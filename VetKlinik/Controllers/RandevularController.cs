@@ -82,6 +82,39 @@ public class RandevularController : KlinikController
         return View(randevu);
     }
 
+    /// <summary>
+    /// Tamamlanan randevu için muayene notu girer/günceller.
+    /// Yalnızca randevunun veterineri veya admin yapabilir; not 2000 karakterle sınırlıdır (sunucu doğrulaması).
+    /// </summary>
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.AdminVeyaVeteriner)]
+    public async Task<IActionResult> MuayeneNotu(int id, string? muayeneNotu)
+    {
+        var randevu = await Db.Randevular.FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null) return NotFound();
+
+        var benimVetId = VeterinerMi ? await BenimVeterinerIdAsync() : null;
+        if (!AdminMi && randevu.VeterinerId != benimVetId) return Forbid();
+
+        if (randevu.Durum != RandevuDurumu.Tamamlandi)
+        {
+            Hata("Muayene notu yalnızca tamamlanan randevulara girilebilir.");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var not = muayeneNotu?.Trim();
+        if (not is { Length: > 2000 })
+        {
+            Hata("Muayene notu en fazla 2000 karakter olabilir.");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        randevu.MuayeneNotu = string.IsNullOrEmpty(not) ? null : not;
+        randevu.MuayeneNotuTarihi = randevu.MuayeneNotu is null ? null : DateTime.Now;
+        await Db.SaveChangesAsync();
+        Basari(randevu.MuayeneNotu is null ? "Muayene notu silindi." : "Muayene notu kaydedildi.");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
     public async Task<IActionResult> Create(int? hayvanId, int? hizmetId, int? veterinerId)
     {
