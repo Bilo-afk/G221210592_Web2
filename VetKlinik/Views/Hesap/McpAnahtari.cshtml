@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "MCP Anahtarı";
+    var anahtarVar = (bool)ViewBag.AnahtarVar;
+    var tarih = ViewBag.Tarih as DateTime?;
+    var yeni = ViewBag.YeniAnahtar as string;
+    var adres = (string)ViewBag.McpAdresi;
+    var gosterilecek = yeni ?? "<anahtarınız>";
+    var ayar = "{\n  \"mcpServers\": {\n    \"vetklinik\": {\n      \"type\": \"http\",\n      \"url\": \"" + adres + "\",\n      \"headers\": { \"X-Api-Key\": \"" + gosterilecek + "\" }\n    }\n  }\n}";
+}
+
+<div class="vk-page-head">
+    <div>
+        <div class="vk-eyebrow">Hesabım · Yapay zekâ</div>
+        <h1>MCP Anahtarı</h1>
+        <p>Claude Desktop, VS Code veya MCP Inspector gibi bir yapay zekâ istemcisinin VetKlinik araçlarını sizin adınıza kullanması için kişisel anahtar.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                @if (yeni is not null)
+                {
+                    <div class="alert alert-success">
+                        <div class="fw-bold mb-2"><i class="bi bi-key-fill me-1"></i>Yeni anahtarınız oluşturuldu</div>
+                        <p class="small mb-2">Bu anahtar <strong>yalnızca şimdi</strong> gösterilir; veritabanında sadece özeti saklanır. Güvenli bir yere kopyalayın.</p>
+                        <div class="input-group">
+                            <input id="mcpAnahtar" type="text" class="form-control font-monospace" value="@yeni" readonly aria-label="MCP anahtarı" />
+                            <button class="btn btn-success" type="button" data-kopyala="#mcpAnahtar"><i class="bi bi-clipboard me-1"></i>Kopyala</button>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="vk-icon-tile @(anahtarVar ? "" : "amber")"><i class="bi @(anahtarVar ? "bi-shield-check" : "bi-key")"></i></div>
+                    <div>
+                        <div class="fw-bold">@(anahtarVar ? "Etkin bir anahtarınız var" : "Henüz anahtarınız yok")</div>
+                        <div class="small text-muted">
+                            @if (anahtarVar && tarih.HasValue) { <text>Oluşturulma: @tarih.Value.ToString("dd.MM.yyyy HH:mm")</text> }
+                            else { <text>Anahtar oluşturduğunuzda yapay zekâ asistanı yalnızca sizin verilerinize erişebilir.</text> }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <form asp-action="McpAnahtariOlustur" method="post"
+                          data-onay="@(anahtarVar ? "Yeni anahtar oluşturulursa eski anahtar hemen geçersiz olur. Devam edilsin mi?" : null)">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>@(anahtarVar ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")</button>
+                    </form>
+                    @if (anahtarVar)
+                    {
+                        <form asp-action="McpAnahtariSil" method="post" data-onay="MCP anahtarınız iptal edilsin mi? Bu anahtarı kullanan istemciler bağlanamaz.">
+                            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Anahtarı İptal Et</button>
+                        </form>
+                    }
+                </div>
+
+                <hr class="my-4" />
+                <h2 class="h6 fw-bold">İstemci ayarı</h2>
+                <p class="small text-muted">Claude Desktop / Claude Code yapılandırmasına ekleyin (uç nokta: <code>@adres</code>):</p>
+                <pre class="vk-kod mb-0"><code>@ayar</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-lock text-success me-1"></i>Neye erişebilir?</h2>
+                <ul class="small d-grid gap-2 ps-3 mb-0">
+                    <li><strong>Üye:</strong> yalnızca kendi hayvanları, aşıları ve randevuları; kendi hayvanı için randevu talebi ve iptal.</li>
+                    <li><strong>Veteriner:</strong> tüm hastalar ve yalnızca kendi randevuları; kendi randevularını onaylama/reddetme.</li>
+                    <li><strong>Yönetici:</strong> tüm veriler ve klinik özeti.</li>
+                    <li>Hizmet, veteriner ve boş saat listeleri herkese açıktır.</li>
+                </ul>
+                <p class="small text-muted mt-3 mb-0">Anahtarınızı kimseyle paylaşmayın. Şüphelenirseniz yeni anahtar oluşturun; eskisi anında geçersiz olur.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('[data-kopyala]').on('click', function () {
+            const $btn = $(this), deger = $($btn.data('kopyala')).val();
+            navigator.clipboard.writeText(deger).then(() => $btn.html('<i class="bi bi-check2 me-1"></i>Kopyalandı'));
+        });
+    </script>
+}

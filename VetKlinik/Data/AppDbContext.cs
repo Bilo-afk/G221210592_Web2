@@ -60,6 +60,8 @@ public class AppDbContext : IdentityDbContext<Kullanici>
         builder.Entity<Kullanici>(e =>
         {
             e.Ignore(k => k.AdSoyad);
+            // MCP isteğinde anahtar özetiyle kullanıcı bulunur; her anahtar tek bir kullanıcıya aittir.
+            e.HasIndex(k => k.McpAnahtarHash).IsUnique();
         });
 
         builder.Entity<Hayvan>(e =>

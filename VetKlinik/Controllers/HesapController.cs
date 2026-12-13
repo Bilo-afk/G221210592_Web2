@@ -89,4 +89,47 @@ public class HesapController : Controller
     }
 
     public IActionResult ErisimEngellendi() => View();
+
+    // ---------------- Kişisel MCP anahtarı ----------------
+
+    /// <summary>Kullanıcının MCP anahtarı durumu ve yapay zekâ istemcisine bağlanma bilgileri.</summary>
+    [HttpGet, Authorize]
+    public async Task<IActionResult> McpAnahtari()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici is null) return Challenge();
+        ViewBag.AnahtarVar = kullanici.McpAnahtarHash is not null;
+        ViewBag.Tarih = kullanici.McpAnahtarTarihi;
+        ViewBag.YeniAnahtar = TempData["YeniMcpAnahtari"] as string; // yalnızca oluşturulduğu istekte gösterilir
+        ViewBag.McpAdresi = $"{Request.Scheme}://{Request.Host}/mcp";
+        return View();
+    }
+
+    /// <summary>Yeni anahtar üretir; eski anahtar (varsa) hemen geçersiz olur. Veritabanına yalnızca özeti yazılır.</summary>
+    [HttpPost, ValidateAntiForgeryToken, Authorize]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici is null) return Challenge();
+
+        var anahtar = Mcp.McpKimlik.YeniAnahtar();
+        kullanici.McpAnahtarHash = Mcp.McpKimlik.Ozet(anahtar);
+        kullanici.McpAnahtarTarihi = DateTime.Now;
+        await _userManager.UpdateAsync(kullanici);
+
+        TempData["YeniMcpAnahtari"] = anahtar;
+        return RedirectToAction(nameof(McpAnahtari));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize]
+    public async Task<IActionResult> McpAnahtariSil()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici is null) return Challenge();
+        kullanici.McpAnahtarHash = null;
+        kullanici.McpAnahtarTarihi = null;
+        await _userManager.UpdateAsync(kullanici);
+        TempData["Basari"] = "MCP anahtarınız iptal edildi.";
+        return RedirectToAction(nameof(McpAnahtari));
+    }
 }

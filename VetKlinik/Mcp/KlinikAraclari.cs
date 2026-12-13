@@ -66,13 +66,17 @@ public static class KlinikAraclari
     }
 
     [McpServerTool(Name = "hayvan_bilgisi", ReadOnly = true)]
-    [Description("Adına göre evcil hayvan(lar)ı arar; sahibi, yaşı, aşı geçmişi, sıradaki aşı ve yaklaşan randevularını döndürür. Ör: 'Pamuk'un sıradaki aşısı ne zaman?'")]
+    [Description("Adına göre evcil hayvan(lar)ı arar; sahibi, yaşı, aşı geçmişi, sıradaki aşı ve yaklaşan randevularını döndürür. Ör: 'Pamuk'un sıradaki aşısı ne zaman?' Üye anahtarıyla yalnızca kendi hayvanları aranır.")]
     public static async Task<object> HayvanBilgisi(
-        AppDbContext db,
+        AppDbContext db, IHttpContextAccessor erisim,
         [Description("Hayvanın adı (veya adının bir kısmı)")] string hayvanAdi)
     {
+        var ben = await McpKullanici.GetirAsync(erisim, db);
         var ara = hayvanAdi.Trim().ToLower();
-        var hayvanlar = await db.Hayvanlar
+        var kaynak = db.Hayvanlar.AsQueryable();
+        // Üye yalnızca kendi hayvanlarını görür; admin ve veterinerler tüm hastaları görebilir (MVC ile aynı kural).
+        if (ben.Uye) kaynak = kaynak.Where(h => h.SahipId == ben.Id);
+        var hayvanlar = await kaynak
             .Include(h => h.Sahip)
             .Include(h => h.AsiKayitlari)
             .Include(h => h.Randevular).ThenInclude(r => r.Veteriner)
@@ -114,14 +118,20 @@ public static class KlinikAraclari
     }
 
     [McpServerTool(Name = "randevulari_listele", ReadOnly = true)]
-    [Description("Randevuları listeler. Durum (Bekliyor, Onaylandi, Reddedildi, IptalEdildi, Tamamlandi), veteriner ve tarih ile filtrelenebilir.")]
+    [Description("Randevuları listeler. Durum (Bekliyor, Onaylandi, Reddedildi, IptalEdildi, Tamamlandi), veteriner ve tarih ile filtrelenebilir. Üye kendi hayvanlarının, veteriner kendi randevularını, admin tümünü görür.")]
     public static async Task<object> RandevulariListele(
-        AppDbContext db,
+        AppDbContext db, IHttpContextAccessor erisim,
         [Description("İsteğe bağlı durum filtresi: Bekliyor, Onaylandi, Reddedildi, IptalEdildi, Tamamlandi")] string? durum = null,
         [Description("İsteğe bağlı veteriner Id'si")] int? veterinerId = null,
         [Description("İsteğe bağlı tarih (yyyy-MM-dd); verilirse sadece o günün randevuları")] string? tarih = null)
     {
+        var ben = await McpKullanici.GetirAsync(erisim, db);
         var sorgu = db.Randevular.AsNoTracking();
+        // Admin: tümü · Veteriner: kendi randevuları · Üye: kendi hayvanlarının randevuları
+        if (!ben.Admin)
+            sorgu = ben.Veteriner
+                ? sorgu.Where(r => r.VeterinerId == ben.VeterinerId)
+                : sorgu.Where(r => r.Hayvan!.SahipId == ben.Id);
         if (!string.IsNullOrWhiteSpace(durum))
         {
             if (!Enum.TryParse<RandevuDurumu>(durum, true, out var d))
@@ -168,7 +178,7 @@ public static class KlinikAraclari
     [McpServerTool(Name = "randevu_olustur", Destructive = false)]
     [Description("Kayıtlı bir hayvan için 'Bekliyor' durumunda randevu talebi oluşturur. Çakışma, çalışma saati ve hizmet uygunluğu kontrol edilir. Önce musait_saatleri_getir ile boş saat bulunmalıdır.")]
     public static async Task<object> RandevuOlustur(
-        RandevuServisi servis,
+        RandevuServisi servis, AppDbContext db, IHttpContextAccessor erisim,
         [Description("Hayvan Id'si (hayvan_bilgisi aracından)")] int hayvanId,
         [Description("Veteriner Id'si")] int veterinerId,
         [Description("Hizmet Id'si")] int hizmetId,
@@ -178,6 +188,13 @@ public static class KlinikAraclari
         if (!DateTime.TryParseExact(baslangic, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var zaman))
             return new { basarili = false, mesaj = "Başlangıç zamanı yyyy-MM-dd HH:mm biçiminde olmalıdır." };
 
+        // Randevuyu üye kendi hayvanı için, admin ise herhangi bir hayvan için alabilir (MVC'deki Create ile aynı).
+        var ben = await McpKullanici.GetirAsync(erisim, db);
+        if (ben.Veteriner && !ben.Admin)
+            return new { basarili = false, mesaj = "Veteriner hesabıyla randevu oluşturulamaz; randevuyu hayvan sahibi alır." };
+        if (ben.Uye && !await db.Hayvanlar.AnyAsync(h => h.Id == hayvanId && h.SahipId == ben.Id))
+            return new { basarili = false, mesaj = "Bu Id ile size ait bir hayvan bulunamadı." };
+
         var sonuc = await servis.OlusturAsync(hayvanId, veterinerId, hizmetId, zaman, notlar);
         return new { basarili = sonuc.Basarili, mesaj = sonuc.Mesaj, randevuId = sonuc.Randevu?.Id };
     }
@@ -185,20 +202,39 @@ public static class KlinikAraclari
     [McpServerTool(Name = "randevu_durumu_guncelle", Destructive = true)]
     [Description("Bir randevunun durumunu değiştirir: Onaylandi, Reddedildi, IptalEdildi veya Tamamlandi. Sadece geçerli geçişlere izin verilir (ör. Bekliyor → Onaylandi).")]
     public static async Task<object> RandevuDurumuGuncelle(
-        RandevuServisi servis,
+        RandevuServisi servis, AppDbContext db, IHttpContextAccessor erisim,
         [Description("Randevu Id'si")] int randevuId,
         [Description("Yeni durum: Onaylandi, Reddedildi, IptalEdildi veya Tamamlandi")] string yeniDurum)
     {
         if (!Enum.TryParse<RandevuDurumu>(yeniDurum, true, out var durum) || durum == RandevuDurumu.Bekliyor)
             return new { basarili = false, mesaj = "Geçersiz durum. Geçerli değerler: Onaylandi, Reddedildi, IptalEdildi, Tamamlandi" };
+
+        // Yetki (RandevuYonetimiController ile aynı): admin her randevuyu, veteriner kendi randevusunu yönetir;
+        // üye yalnızca kendi hayvanının randevusunu başlamadan önce iptal edebilir.
+        var ben = await McpKullanici.GetirAsync(erisim, db);
+        var randevu = await db.Randevular.Include(r => r.Hayvan).AsNoTracking().FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu is null || (!ben.Admin && !(ben.Veteriner && randevu.VeterinerId == ben.VeterinerId)
+                                && randevu.Hayvan?.SahipId != ben.Id))
+            return new { basarili = false, mesaj = "Bu Id ile erişebileceğiniz bir randevu bulunamadı." };
+        if (ben.Uye)
+        {
+            if (durum != RandevuDurumu.IptalEdildi)
+                return new { basarili = false, mesaj = "Üyeler yalnızca kendi randevularını iptal edebilir (IptalEdildi)." };
+            if (randevu.BaslangicZamani <= DateTime.Now)
+                return new { basarili = false, mesaj = "Başlamış veya geçmiş bir randevu iptal edilemez." };
+        }
         var sonuc = await servis.DurumDegistirAsync(randevuId, durum);
         return new { basarili = sonuc.Basarili, mesaj = sonuc.Mesaj };
     }
 
     [McpServerTool(Name = "klinik_ozeti", ReadOnly = true)]
-    [Description("Klinik genel istatistiklerini döndürür: bugünkü ve bekleyen randevular, durum dağılımı, tamamlanan randevu cirosu, önümüzdeki 30 günde dozu gelen aşı sayısı.")]
-    public static async Task<object> KlinikOzeti(AppDbContext db)
+    [Description("Klinik genel istatistiklerini döndürür: bugünkü ve bekleyen randevular, durum dağılımı, tamamlanan randevu cirosu, önümüzdeki 30 günde dozu gelen aşı sayısı. Yalnızca yönetici.")]
+    public static async Task<object> KlinikOzeti(AppDbContext db, IHttpContextAccessor erisim)
     {
+        // Kliniğin tamamına ait sayılar ve ciro yalnızca yöneticiye açıktır (Raporlar sayfası gibi).
+        var ben = await McpKullanici.GetirAsync(erisim, db);
+        if (!ben.Admin) return new { hata = "Klinik özeti yalnızca yönetici hesabıyla görüntülenebilir." };
+
         var bugun = DateTime.Today;
         var bugunTarih = DateOnly.FromDateTime(bugun);
         var durumlar = await db.Randevular.GroupBy(r => r.Durum).Select(g => new { g.Key, Sayi = g.Count() }).ToListAsync();

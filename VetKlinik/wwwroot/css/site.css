@@ -584,3 +584,7 @@ img.vk-pet-foto.xs { border-width: 1px; }
 /* Muayene notu (randevu detayı) */
 .vk-muayene-notu { border-left: 4px solid var(--vk-brand); }
 .vk-not-metni { white-space: pre-line; background: var(--vk-brand-50); border-radius: .75rem; padding: 1rem 1.1rem; line-height: 1.6; }
+
+/* Kod/ayar bloğu (MCP Anahtarı sayfası) */
+.vk-kod { background: #0f172a; color: #e2e8f0; border-radius: .75rem; padding: 1rem 1.1rem; font-size: .8rem; white-space: pre; overflow-x: auto; }
+.vk-kod code { color: inherit; }

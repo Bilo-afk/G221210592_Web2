@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -53,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddHttpContextAccessor(); // MCP araçları çağıran kullanıcıyı buradan okur
 builder.Services.AddControllersWithViews();
 
 // ---- MCP sunucusu (yapay zekâ asistanları için araçlar) ----
@@ -94,20 +96,11 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// MCP uç noktası API anahtarı ile korunur (X-Api-Key başlığı veya Authorization: Bearer <anahtar>).
-app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/mcp"), mcp => mcp.Use(async (ctx, next) =>
-{
-    var beklenen = app.Configuration["Mcp:ApiKey"];
-    var gelen = ctx.Request.Headers["X-Api-Key"].FirstOrDefault()
-                ?? ctx.Request.Headers.Authorization.FirstOrDefault()?.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase);
-    if (string.IsNullOrEmpty(beklenen) || gelen != beklenen)
-    {
-        ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        await ctx.Response.WriteAsync("Geçersiz veya eksik MCP API anahtarı.");
-        return;
-    }
-    await next();
-}));
+// MCP uç noktası kişisel anahtarla korunur (X-Api-Key başlığı veya Authorization: Bearer <anahtar>).
+// Anahtar kullanıcıya aittir; istek o kullanıcı ve rolleri adına çalışır (Mcp/McpKimlik.cs).
+// Depoda paylaşılan bir anahtar tutulmaz; her kullanıcı anahtarını "Hesabım → MCP Anahtarı" sayfasından oluşturur.
+app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/mcp"),
+    mcp => mcp.Use((ctx, next) => McpKimlik.DogrulaAsync(ctx, () => next())));
 
 app.MapControllerRoute(
     name: "default",

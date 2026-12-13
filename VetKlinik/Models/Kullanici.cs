@@ -20,6 +20,16 @@ public class Kullanici : IdentityUser
     [Display(Name = "Ad Soyad")]
     public string AdSoyad => $"{Ad} {Soyad}";
 
+    /// <summary>
+    /// Kişisel MCP erişim anahtarının SHA-256 özeti. Anahtarın kendisi saklanmaz;
+    /// yalnızca oluşturulduğu anda kullanıcıya bir kez gösterilir.
+    /// </summary>
+    [StringLength(64)]
+    public string? McpAnahtarHash { get; set; }
+
+    [Display(Name = "MCP Anahtarı Oluşturma Tarihi")]
+    public DateTime? McpAnahtarTarihi { get; set; }
+
     /// <summary>Üyenin evcil hayvanları.</summary>
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
 }

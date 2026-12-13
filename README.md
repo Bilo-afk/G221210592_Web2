@@ -114,7 +114,21 @@ Tüm uçlar JSON döndürür; entity yerine **DTO** (`Dtos/`) kullanılır, sorg
 ## MCP Sunucusu
 
 Uç nokta: `POST http://localhost:8080/mcp` (Streamable HTTP, stateless). İstekler `X-Api-Key` başlığı
-(veya `Authorization: Bearer <anahtar>`) ile korunur; anahtar `appsettings.json` → `Mcp:ApiKey`.
+(veya `Authorization: Bearer <anahtar>`) ile korunur.
+
+**Kişisel anahtar ve veri yetkisi:** Depoda paylaşılan bir anahtar yoktur. Her kullanıcı kendi anahtarını
+**Hesabım → MCP Anahtarı** (`/Hesap/McpAnahtari`) sayfasından oluşturur; anahtar yalnızca bir kez gösterilir, veritabanında
+sadece SHA-256 özeti tutulur ve yeniden oluşturulunca eskisi geçersiz olur. `/mcp` isteği anahtarın sahibi adına çalışır
+(`Mcp/McpKimlik.cs`), araçlar da MVC sayfalarıyla aynı kurallarla yalnızca o kullanıcının verisini döndürür:
+
+| Rol | `hayvan_bilgisi` | `randevulari_listele` | `randevu_olustur` | `randevu_durumu_guncelle` | `klinik_ozeti` |
+|---|---|---|---|---|---|
+| Üye | Kendi hayvanları | Kendi hayvanlarının randevuları | Yalnızca kendi hayvanı için | Yalnızca kendi randevusunu, başlamadan iptal | — |
+| Veteriner | Tüm hastalar | Yalnızca kendi randevuları | — | Kendi randevuları | — |
+| Admin | Tümü | Tümü | Tümü | Tümü | ✓ |
+
+Hizmet, veteriner ve boş saat araçları (`hizmetleri_listele`, `veterinerleri_listele`, `musait_saatleri_getir`) herkese açık
+bilgileri döndürür. Anahtarsız veya geçersiz anahtarla gelen istek **401** alır.
 
 | Araç | Açıklama |
 |---|---|
@@ -132,9 +146,20 @@ Uç nokta: `POST http://localhost:8080/mcp` (Streamable HTTP, stateless). İstek
 ```bash
 curl -X POST http://localhost:8080/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
-  -H "X-Api-Key: vetklinik-gelistirme-anahtari" \
+  -H "X-Api-Key: <MCP anahtarınız>" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"klinik_ozeti","arguments":{}}}'
 ```
+
+**MCP istemcisinden araç çağrısı (MCP Inspector):** Aynı `klinik_ozeti` aracı iki farklı kişisel anahtarla çağrıldı.
+Üye anahtarıyla istek reddedilir, yönetici anahtarıyla klinik istatistikleri döner. Araçlar her kullanıcıya yalnızca
+kendi yetkisindeki veriyi döndürür.
+
+| Üye anahtarıyla | Yönetici anahtarıyla |
+|---|---|
+| ![MCP Inspector - üye anahtarı](docs/mcp-inspector-uye.jpg) | ![MCP Inspector - yönetici anahtarı](docs/mcp-inspector-admin.jpg) |
+
+MCP Inspector ile denemek için: `npx @modelcontextprotocol/inspector` → Transport **Streamable HTTP**,
+URL `http://localhost:8080/mcp`, **Settings → Custom Headers** içine `X-Api-Key: <MCP anahtarınız>` → Connect → **Tools**.
 
 Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 
@@ -144,7 +169,7 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
     "vetklinik": {
       "type": "http",
       "url": "http://localhost:8080/mcp",
-      "headers": { "X-Api-Key": "vetklinik-gelistirme-anahtari" }
+      "headers": { "X-Api-Key": "<MCP anahtarınız>" }
     }
   }
 }
