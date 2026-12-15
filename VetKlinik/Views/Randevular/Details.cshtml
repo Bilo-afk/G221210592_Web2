@@ -4,6 +4,8 @@
     ViewData["Title"] = "Randevu Detayı";
     var yonetebilir = (bool)ViewBag.Yonetebilir;
     var iptalEdebilir = (bool)ViewBag.IptalEdebilir;
+    var duzenleyebilir = (bool)ViewBag.Duzenleyebilir;
+    var silebilir = User.IsInRole(Roller.Admin);
     var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
     var simdi = DateTime.Now;
     var basladi = Model.BaslangicZamani <= simdi;
@@ -148,11 +150,15 @@
             </div>
         </div>
 
-        @if (yonetebilir || iptalEdebilir)
+        @if (yonetebilir || iptalEdebilir || duzenleyebilir || silebilir)
         {
             <div class="card">
                 <div class="card-body d-grid gap-2">
                     <h2 class="h6 fw-bold mb-1">İşlemler</h2>
+                    @if (duzenleyebilir)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success"><i class="bi bi-pencil-square me-1"></i>Randevuyu Düzenle</a>
+                    }
                     @if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor && !basladi)
                     {
                         <form asp-controller="RandevuYonetimi" asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-grid">
@@ -177,6 +183,10 @@
                     @if (yonetebilir && Model.Durum == RandevuDurumu.Onaylandi && !basladi)
                     {
                         <div class="small text-muted">Randevu saati geldiğinde "Tamamlandı" olarak işaretleyebilirsiniz.</div>
+                    }
+                    @if (silebilir)
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-trash3 me-1"></i>Kalıcı Olarak Sil</a>
                     }
                 </div>
             </div>

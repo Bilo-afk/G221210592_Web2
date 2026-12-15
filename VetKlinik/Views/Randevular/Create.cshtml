@@ -1,6 +1,8 @@
 @model RandevuOlusturViewModel
 @{
-    ViewData["Title"] = "Randevu Al";
+    // Aynı sihirbaz randevu düzenlemede de kullanılır (RandevularController.Edit).
+    var duz = ViewBag.DuzenlenenRandevu as Randevu;
+    ViewData["Title"] = duz is null ? "Randevu Al" : "Randevuyu Düzenle";
     var hayvanlar = (List<Hayvan>)ViewBag.Hayvanlar;
     var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
     var admin = User.IsInRole(Roller.Admin);
@@ -9,9 +11,18 @@
 
 <div class="vk-page-head vk-head-foto">
     <div>
-        <div class="vk-eyebrow">Online randevu</div>
-        <h1>Randevu Al</h1>
-        <p>Hayvanınızı, hizmeti ve veterineri seçin; size uygun boş saatler otomatik listelenir.</p>
+        @if (duz is null)
+        {
+            <div class="vk-eyebrow">Online randevu</div>
+            <h1>Randevu Al</h1>
+            <p>Hayvanınızı, hizmeti ve veterineri seçin; size uygun boş saatler otomatik listelenir.</p>
+        }
+        else
+        {
+            <div class="vk-eyebrow">Randevu #@duz.Id · @duz.Hayvan?.Ad</div>
+            <h1>Randevuyu Düzenle</h1>
+            <p>Hizmeti, veterineri, tarihi veya saati değiştirin. Mevcut saatiniz (@duz.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")) seçili gelir.</p>
+        }
     </div>
     @* Başlığın sağında küçük fotoğraf şeridi (wwwroot/img) *@
     <div class="vk-foto-serit d-none d-md-flex" aria-hidden="true">
@@ -28,7 +39,7 @@
     <div class="adim" data-adim="saat"><span>Tarih &amp; Saat</span></div>
 </div>
 
-<form asp-action="Create" method="post" id="randevuForm" novalidate>
+<form asp-action="@(duz is null ? "Create" : "Edit")" asp-route-id="@duz?.Id" method="post" id="randevuForm" data-haric-randevu="@duz?.Id" novalidate>
     <div class="row g-4">
         <div class="col-lg-8">
             <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
@@ -54,7 +65,7 @@
                             </div>
                         }
                     </div>
-                    @if (!admin)
+                    @if (!admin && duz is null)
                     {
                         <a asp-controller="Hayvanlar" asp-action="Create" class="small d-inline-block mt-2"><i class="bi bi-plus-circle me-1"></i>Başka bir hayvan ekle</a>
                     }
@@ -150,11 +161,21 @@
                         <span class="vk-price fs-4" id="ozetUcret">-</span>
                     </div>
                     <button type="submit" class="btn btn-success btn-lg w-100 mt-3" id="gonder" disabled>
-                        <i class="bi bi-calendar-check me-1"></i>Randevu Talebi Gönder
+                        <i class="bi bi-calendar-check me-1"></i>@(duz is null ? "Randevu Talebi Gönder" : "Değişiklikleri Kaydet")
                     </button>
-                    <p class="small text-muted mt-3 mb-0">
-                        <i class="bi bi-hourglass-split me-1"></i>Talebiniz <strong>"Bekliyor"</strong> durumunda oluşturulur; veteriner onayladığında durum <strong>"Onaylandı"</strong> olur.
-                    </p>
+                    @if (duz is null)
+                    {
+                        <p class="small text-muted mt-3 mb-0">
+                            <i class="bi bi-hourglass-split me-1"></i>Talebiniz <strong>"Bekliyor"</strong> durumunda oluşturulur; veteriner onayladığında durum <strong>"Onaylandı"</strong> olur.
+                        </p>
+                    }
+                    else
+                    {
+                        <a asp-action="Details" asp-route-id="@duz.Id" class="btn btn-outline-secondary w-100 mt-2">Vazgeç</a>
+                        <p class="small text-muted mt-3 mb-0">
+                            <i class="bi bi-info-circle me-1"></i>Tarih, saat, veteriner veya hizmet değişirse randevu yeniden <strong>"Bekliyor"</strong> durumuna geçer ve veteriner onayı gerekir. Yalnızca notu değiştirmek durumu etkilemez.
+                        </p>
+                    }
                 </div>
             </div>
         </div>

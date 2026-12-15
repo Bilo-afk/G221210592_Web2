@@ -60,9 +60,12 @@ public class KlinikApiController : ControllerBase
                 .Select(s => new CalismaSaatiDto(s.Gun.GunAdi(), s.BaslangicSaati.ToString("HH:mm"), s.BitisSaati.ToString("HH:mm")))));
     }
 
-    /// <summary>GET /api/veterinerler/1/musait-saatler?hizmetId=2&amp;tarih=2026-12-10</summary>
+    /// <summary>
+    /// GET /api/veterinerler/1/musait-saatler?hizmetId=2&amp;tarih=2026-12-10
+    /// İsteğe bağlı haricRandevuId: randevu düzenlenirken o randevunun kendi saati boş sayılır.
+    /// </summary>
     [HttpGet("veterinerler/{id:int}/musait-saatler")]
-    public async Task<ActionResult<MusaitSaatlerDto>> MusaitSaatler(int id, [FromQuery] int hizmetId, [FromQuery] string tarih)
+    public async Task<ActionResult<MusaitSaatlerDto>> MusaitSaatler(int id, [FromQuery] int hizmetId, [FromQuery] string tarih, [FromQuery] int? haricRandevuId = null)
     {
         if (!DateOnly.TryParseExact(tarih, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var gun))
             return BadRequest(new { hata = "tarih yyyy-MM-dd biçiminde olmalıdır." });
@@ -71,7 +74,7 @@ public class KlinikApiController : ControllerBase
         if (hizmet is null) return NotFound(new { hata = "Hizmet bulunamadı." });
         if (!await _db.Veterinerler.AnyAsync(v => v.Id == id)) return NotFound(new { hata = "Veteriner bulunamadı." });
 
-        var saatler = await _servis.MusaitSaatlerAsync(id, hizmetId, gun);
+        var saatler = await _servis.MusaitSaatlerAsync(id, hizmetId, gun, haricRandevuId);
         return new MusaitSaatlerDto(id, hizmetId, gun.ToString("yyyy-MM-dd"), hizmet.SureDakika, saatler.Select(s => s.ToString("HH:mm")));
     }
 }

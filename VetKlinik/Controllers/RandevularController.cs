@@ -9,7 +9,7 @@ using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
-/// <summary>Randevu listeleme, detay ve randevu alma (çakışma kontrolü RandevuServisi'nde).</summary>
+/// <summary>Randevu listeleme, detay, randevu alma, düzenleme ve silme (iş kuralları RandevuServisi'nde).</summary>
 [Authorize]
 public class RandevularController : KlinikController
 {
@@ -79,6 +79,7 @@ public class RandevularController : KlinikController
 
         ViewBag.Yonetebilir = AdminMi || kendiHastasi;
         ViewBag.IptalEdebilir = sahibi && randevu.BaslangicZamani > DateTime.Now && RandevuServisi.AktifDurumlar.Contains(randevu.Durum);
+        ViewBag.Duzenleyebilir = (AdminMi || sahibi) && RandevuServisi.DuzenlenebilirMi(randevu);
         return View(randevu);
     }
 
@@ -154,6 +155,95 @@ public class RandevularController : KlinikController
 
         await FormVerileriAsync();
         return View(model);
+    }
+
+    // ---------------- Düzenleme ----------------
+    // Hayvan sahibi (üye) veya admin; yalnızca başlamamış, bekleyen/onaylı randevular.
+    // Kurallar (mesai, çakışma, hizmet uyumu) RandevuServisi.GuncelleAsync'te randevunun kendisi hariç yeniden kontrol edilir.
+
+    [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var randevu = await Db.Randevular.Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
+            .AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null) return NotFound();
+        if (!AdminMi && randevu.Hayvan?.SahipId != KullaniciId) return Forbid();
+        if (!RandevuServisi.DuzenlenebilirMi(randevu))
+        {
+            Hata("Yalnızca başlamamış, bekleyen veya onaylı randevular düzenlenebilir.");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        await DuzenlemeVerileriAsync(randevu);
+        return View("Create", new RandevuOlusturViewModel
+        {
+            HayvanId = randevu.HayvanId,
+            HizmetId = randevu.HizmetId,
+            VeterinerId = randevu.VeterinerId,
+            Tarih = DateOnly.FromDateTime(randevu.BaslangicZamani),
+            Saat = TimeOnly.FromDateTime(randevu.BaslangicZamani),
+            Notlar = randevu.Notlar
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
+    public async Task<IActionResult> Edit(int id, RandevuOlusturViewModel model)
+    {
+        var randevu = await Db.Randevular.Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
+            .AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null) return NotFound();
+        if (!AdminMi && randevu.Hayvan?.SahipId != KullaniciId) return Forbid();
+
+        // Hayvan düzenlemede değiştirilemez; formdan gelen değer yok sayılır.
+        model.HayvanId = randevu.HayvanId;
+        ModelState.Remove(nameof(model.HayvanId));
+
+        if (ModelState.IsValid)
+        {
+            var baslangic = model.Tarih!.Value.ToDateTime(model.Saat!.Value);
+            var sonuc = await _servis.GuncelleAsync(id, model.VeterinerId, model.HizmetId, baslangic, model.Notlar);
+            if (sonuc.Basarili)
+            {
+                Basari(sonuc.Mesaj);
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Mesaj);
+        }
+
+        await DuzenlemeVerileriAsync(randevu);
+        return View("Create", model);
+    }
+
+    /// <summary>Create görünümü düzenleme modunda: yalnızca randevunun hayvanı gösterilir.</summary>
+    private async Task DuzenlemeVerileriAsync(Randevu randevu)
+    {
+        await FormVerileriAsync();
+        ViewBag.Hayvanlar = new List<Hayvan> { randevu.Hayvan! };
+        ViewBag.DuzenlenenRandevu = randevu;
+    }
+
+    // ---------------- Silme (yalnızca admin) ----------------
+    // Üye ve veteriner randevuyu iptal eder (kayıt geçmişte kalır); kalıcı silme yöneticiye aittir.
+
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var randevu = await Db.Randevular
+            .Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
+            .Include(r => r.Veteriner).Include(r => r.Hizmet)
+            .AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+        return randevu is null ? NotFound() : View(randevu);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var randevu = await Db.Randevular.FindAsync(id);
+        if (randevu is null) return NotFound();
+        Db.Randevular.Remove(randevu);
+        await Db.SaveChangesAsync();
+        Basari($"#{id} numaralı randevu kalıcı olarak silindi.");
+        return RedirectToAction(nameof(Index), new { zaman = "tumu" });
     }
 
     /// <summary>Sihirbazdaki hayvan ve hizmet kartları. Hiç hayvan yoksa false döner.</summary>

@@ -13,6 +13,8 @@ $(function () {
     var istenenVetId = String($vetKutusu.data('secili') || '');
     var istenenSaat = $saat.val();
     var saatIstegi = null;
+    // Düzenleme sayfasında randevunun kendi saati de boş sayılsın diye API'ye gönderilir.
+    var haricRandevuId = $form.data('haric-randevu') || null;
 
     function secili(ad) { return $form.find('input[name="' + ad + '"]:checked'); }
 
@@ -81,7 +83,7 @@ $(function () {
 
         if (saatIstegi) saatIstegi.abort();
         yukleniyor($saatKutusu);
-        saatIstegi = $.getJSON('/api/veterinerler/' + vetId + '/musait-saatler', { hizmetId: hizmetId, tarih: tarih })
+        saatIstegi = $.getJSON('/api/veterinerler/' + vetId + '/musait-saatler', $.extend({ hizmetId: hizmetId, tarih: tarih }, haricRandevuId ? { haricRandevuId: haricRandevuId } : {}))
             .done(function (sonuc) {
                 if (!sonuc.saatler.length) {
                     bilgi($saatKutusu, 'Bu tarihte boş saat yok (veteriner çalışmıyor ya da tüm saatler dolu). Başka bir gün deneyin.', 'bi-calendar-x');

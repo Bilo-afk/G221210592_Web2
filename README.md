@@ -60,6 +60,8 @@ oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel ar
 | Randevu alma | | ✓ | | ✓ |
 | Randevu onaylama / reddetme / tamamlama | | | ✓ (kendi) | ✓ |
 | Randevu iptali | | ✓ (başlamadan önce) | ✓ | ✓ |
+| Randevu düzenleme (tarih, saat, veteriner, hizmet, not) | | ✓ (kendi, başlamadan önce) | | ✓ |
+| Randevu kalıcı silme | | | | ✓ |
 | Tamamlanan randevuya muayene notu girme | | (okur) | ✓ (kendi) | ✓ |
 | Raporlar ve rapor API'si | | | | ✓ |
 | Yönetim paneli (`/Admin`), kullanıcı listesi | | | | ✓ |
@@ -102,7 +104,7 @@ Tüm uçlar JSON döndürür; entity yerine **DTO** (`Dtos/`) kullanılır, sorg
 |---|---|---|---|
 | GET | `/api/hizmetler` | Aktif hizmetler | Herkes |
 | GET | `/api/veterinerler?hizmetId=1` | Veterinerler (hizmete göre filtre) | Herkes |
-| GET | `/api/veterinerler/{id}/musait-saatler?hizmetId=1&tarih=2026-12-10` | Boş randevu saatleri | Herkes |
+| GET | `/api/veterinerler/{id}/musait-saatler?hizmetId=1&tarih=2026-12-10` | Boş randevu saatleri (isteğe bağlı `haricRandevuId`: düzenlenen randevunun kendi saati boş sayılır) | Herkes |
 | GET | `/api/raporlar/ozet` | Genel sayılar, durum dağılımı, ciro | Admin |
 | GET | `/api/raporlar/veteriner-performans?baslangic=&bitis=` | Veteriner bazında randevu ve ciro | Admin |
 | GET | `/api/raporlar/hizmet-istatistik?baslangic=&bitis=` | Hizmet bazında talep ve ciro | Admin |

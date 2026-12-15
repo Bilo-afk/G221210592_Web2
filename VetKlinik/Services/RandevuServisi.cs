@@ -25,8 +25,11 @@ public class RandevuServisi
 
     public RandevuServisi(AppDbContext db) => _db = db;
 
-    /// <summary>Veterinerin o gün, verilen hizmet için başlayabileceği boş saatler.</summary>
-    public async Task<List<TimeOnly>> MusaitSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih)
+    /// <summary>
+    /// Veterinerin o gün, verilen hizmet için başlayabileceği boş saatler.
+    /// haricRandevuId: randevu düzenlenirken randevunun kendi saati dolu sayılmaz.
+    /// </summary>
+    public async Task<List<TimeOnly>> MusaitSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? haricRandevuId = null)
     {
         var hizmet = await _db.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == hizmetId && h.Aktif);
         if (hizmet is null) return new();
@@ -44,6 +47,7 @@ public class RandevuServisi
         var gunSonu = gunBasi.AddDays(1);
         var doluAraliklar = await _db.Randevular.AsNoTracking()
             .Where(r => r.VeterinerId == veterinerId
+                        && r.Id != haricRandevuId
                         && AktifDurumlar.Contains(r.Durum)
                         && r.BaslangicZamani < gunSonu && r.BitisZamani > gunBasi)
             .Select(r => new { r.BaslangicZamani, r.BitisZamani })
@@ -71,20 +75,85 @@ public class RandevuServisi
     /// </summary>
     public async Task<IslemSonucu> OlusturAsync(int hayvanId, int veterinerId, int hizmetId, DateTime baslangic, string? notlar)
     {
+        var kontrol = await KurallariKontrolEtAsync(hayvanId, veterinerId, hizmetId, baslangic, haricRandevuId: null);
+        if (kontrol.Hata is not null) return IslemSonucu.Hata(kontrol.Hata);
+
+        var randevu = new Randevu
+        {
+            HayvanId = hayvanId,
+            VeterinerId = veterinerId,
+            HizmetId = hizmetId,
+            BaslangicZamani = kontrol.Baslangic,
+            BitisZamani = kontrol.Bitis,
+            Ucret = kontrol.Hizmet!.Ucret,
+            Durum = RandevuDurumu.Bekliyor,
+            Notlar = string.IsNullOrWhiteSpace(notlar) ? null : notlar.Trim(),
+            OlusturmaZamani = DateTime.Now
+        };
+        _db.Randevular.Add(randevu);
+        await _db.SaveChangesAsync();
+        return new IslemSonucu(true, "Randevu talebiniz alındı. Onaylandığında durumu 'Onaylandı' olarak güncellenecektir.", randevu);
+    }
+
+    /// <summary>
+    /// Bekleyen/onaylı ve henüz başlamamış bir randevuyu günceller (veteriner, hizmet, zaman, not).
+    /// Oluşturmadaki tüm kurallar randevunun kendisi hariç tutularak yeniden uygulanır.
+    /// Zaman, veteriner veya hizmet değişirse randevu yeniden onaya düşer (Bekliyor) ve ücret yeni hizmete göre güncellenir.
+    /// Yetki (kimin düzenleyebileceği) çağıran tarafta kontrol edilmelidir.
+    /// </summary>
+    public async Task<IslemSonucu> GuncelleAsync(int randevuId, int veterinerId, int hizmetId, DateTime baslangic, string? notlar)
+    {
+        var randevu = await _db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu is null) return IslemSonucu.Hata("Randevu bulunamadı.");
+        if (!DuzenlenebilirMi(randevu))
+            return IslemSonucu.Hata("Yalnızca başlamamış, bekleyen veya onaylı randevular düzenlenebilir.");
+
+        var kontrol = await KurallariKontrolEtAsync(randevu.HayvanId, veterinerId, hizmetId, baslangic, randevu.Id);
+        if (kontrol.Hata is not null) return IslemSonucu.Hata(kontrol.Hata);
+
+        var planDegisti = randevu.VeterinerId != veterinerId || randevu.HizmetId != hizmetId
+                          || randevu.BaslangicZamani != kontrol.Baslangic;
+
+        randevu.VeterinerId = veterinerId;
+        randevu.HizmetId = hizmetId;
+        randevu.BaslangicZamani = kontrol.Baslangic;
+        randevu.BitisZamani = kontrol.Bitis;
+        randevu.Ucret = kontrol.Hizmet!.Ucret;
+        randevu.Notlar = string.IsNullOrWhiteSpace(notlar) ? null : notlar.Trim();
+        if (planDegisti) randevu.Durum = RandevuDurumu.Bekliyor;
+        await _db.SaveChangesAsync();
+
+        return new IslemSonucu(true, planDegisti
+            ? "Randevu güncellendi. Zaman, veteriner veya hizmet değiştiği için randevu yeniden onay bekliyor."
+            : "Randevu notu güncellendi.", randevu);
+    }
+
+    /// <summary>Randevu düzenlenebilir mi: bekleyen/onaylı ve başlangıcı gelecekte.</summary>
+    public static bool DuzenlenebilirMi(Randevu r) => AktifDurumlar.Contains(r.Durum) && r.BaslangicZamani > DateTime.Now;
+
+    private sealed record KuralKontrolu(string? Hata, Hizmet? Hizmet = null, DateTime Baslangic = default, DateTime Bitis = default);
+
+    /// <summary>
+    /// Oluşturma ve güncellemede ortak iş kuralları: hizmet/veteriner aktif mi, veteriner hizmeti veriyor mu,
+    /// geçmiş/3 aydan ileri tarih, mesai içinde mi, veteriner ve hayvan için çakışma var mı.
+    /// haricRandevuId verilirse o randevu çakışma kontrolünde yok sayılır (düzenleme).
+    /// </summary>
+    private async Task<KuralKontrolu> KurallariKontrolEtAsync(int hayvanId, int veterinerId, int hizmetId, DateTime baslangic, int? haricRandevuId)
+    {
         var hayvan = await _db.Hayvanlar.FindAsync(hayvanId);
-        if (hayvan is null) return IslemSonucu.Hata("Hayvan bulunamadı.");
+        if (hayvan is null) return new("Hayvan bulunamadı.");
 
         var hizmet = await _db.Hizmetler.FirstOrDefaultAsync(h => h.Id == hizmetId);
-        if (hizmet is null || !hizmet.Aktif) return IslemSonucu.Hata("Seçilen hizmet bulunamadı veya şu anda verilmiyor.");
+        if (hizmet is null || !hizmet.Aktif) return new("Seçilen hizmet bulunamadı veya şu anda verilmiyor.");
 
         var vet = await _db.Veterinerler.Include(v => v.Hizmetler).FirstOrDefaultAsync(v => v.Id == veterinerId);
-        if (vet is null || !vet.Aktif) return IslemSonucu.Hata("Seçilen veteriner bulunamadı veya aktif değil.");
+        if (vet is null || !vet.Aktif) return new("Seçilen veteriner bulunamadı veya aktif değil.");
         if (vet.Hizmetler.All(h => h.Id != hizmetId))
-            return IslemSonucu.Hata($"{vet.AdSoyad} '{hizmet.Ad}' hizmetini vermemektedir.");
+            return new($"{vet.AdSoyad} '{hizmet.Ad}' hizmetini vermemektedir.");
 
         baslangic = new DateTime(baslangic.Year, baslangic.Month, baslangic.Day, baslangic.Hour, baslangic.Minute, 0);
-        if (baslangic <= DateTime.Now) return IslemSonucu.Hata("Geçmiş bir zamana randevu alınamaz.");
-        if (baslangic > DateTime.Now.AddMonths(3)) return IslemSonucu.Hata("En fazla 3 ay sonrasına randevu alınabilir.");
+        if (baslangic <= DateTime.Now) return new("Geçmiş bir zamana randevu alınamaz.");
+        if (baslangic > DateTime.Now.AddMonths(3)) return new("En fazla 3 ay sonrasına randevu alınabilir.");
 
         var bitis = baslangic.AddMinutes(hizmet.SureDakika);
         var basSaat = TimeOnly.FromDateTime(baslangic);
@@ -93,31 +162,17 @@ public class RandevuServisi
             c.VeterinerId == veterinerId && c.Gun == baslangic.DayOfWeek &&
             c.BaslangicSaati <= basSaat && c.BitisSaati >= bitSaat);
         if (!mesaideMi)
-            return IslemSonucu.Hata($"{vet.AdSoyad} seçilen gün ve saatte ({baslangic:dd.MM.yyyy HH:mm}-{bitis:HH:mm}) çalışmıyor.");
+            return new($"{vet.AdSoyad} seçilen gün ve saatte ({baslangic:dd.MM.yyyy HH:mm}-{bitis:HH:mm}) çalışmıyor.");
 
-        var vetCakisma = await CakisanRandevuAsync(r => r.VeterinerId == veterinerId, baslangic, bitis);
+        var vetCakisma = await CakisanRandevuAsync(r => r.VeterinerId == veterinerId && r.Id != haricRandevuId, baslangic, bitis);
         if (vetCakisma is not null)
-            return IslemSonucu.Hata($"{vet.AdSoyad} bu saatte dolu ({vetCakisma.BaslangicZamani:HH:mm}-{vetCakisma.BitisZamani:HH:mm} arası başka bir randevusu var).");
+            return new($"{vet.AdSoyad} bu saatte dolu ({vetCakisma.BaslangicZamani:HH:mm}-{vetCakisma.BitisZamani:HH:mm} arası başka bir randevusu var).");
 
-        var hayvanCakisma = await CakisanRandevuAsync(r => r.HayvanId == hayvanId, baslangic, bitis);
+        var hayvanCakisma = await CakisanRandevuAsync(r => r.HayvanId == hayvanId && r.Id != haricRandevuId, baslangic, bitis);
         if (hayvanCakisma is not null)
-            return IslemSonucu.Hata($"{hayvan.Ad} için bu saatlerle çakışan başka bir randevu var ({hayvanCakisma.BaslangicZamani:dd.MM.yyyy HH:mm}).");
+            return new($"{hayvan.Ad} için bu saatlerle çakışan başka bir randevu var ({hayvanCakisma.BaslangicZamani:dd.MM.yyyy HH:mm}).");
 
-        var randevu = new Randevu
-        {
-            HayvanId = hayvanId,
-            VeterinerId = veterinerId,
-            HizmetId = hizmetId,
-            BaslangicZamani = baslangic,
-            BitisZamani = bitis,
-            Ucret = hizmet.Ucret,
-            Durum = RandevuDurumu.Bekliyor,
-            Notlar = string.IsNullOrWhiteSpace(notlar) ? null : notlar.Trim(),
-            OlusturmaZamani = DateTime.Now
-        };
-        _db.Randevular.Add(randevu);
-        await _db.SaveChangesAsync();
-        return new IslemSonucu(true, "Randevu talebiniz alındı. Onaylandığında durumu 'Onaylandı' olarak güncellenecektir.", randevu);
+        return new(null, hizmet, baslangic, bitis);
     }
 
     /// <summary>İzin verilen durum geçişlerini uygular.</summary>

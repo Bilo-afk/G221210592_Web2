@@ -1,0 +1,30 @@
+@model Randevu
+@using VetKlinik.Services
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<div class="card vk-form-card" style="max-width: 560px">
+    <div class="card-body text-center">
+        <partial name="_HayvanAvatar" model='(Model.HayvanId, Model.Hayvan?.Tur, "lg")' />
+        <h1 class="h4">#@Model.Id numaralı randevu silinsin mi?</h1>
+        <p class="text-muted mb-1">@Model.Hayvan?.Ad · @Model.Hizmet?.Ad · Vet. Hek. @Model.Veteriner?.AdSoyad</p>
+        <p class="text-muted">@Model.BaslangicZamani.ToString("dd MMMM yyyy dddd, HH:mm") · <span class="badge bg-@Model.Durum.RozetRengi()">@Model.Durum.Goster()</span></p>
+
+        @if (RandevuServisi.AktifDurumlar.Contains(Model.Durum) && Model.BaslangicZamani > DateTime.Now)
+        {
+            <div class="alert alert-warning text-start small">
+                Bu randevu hâlâ <strong>aktif</strong>. Hayvan sahibinin geçmişinde kalması için silmek yerine
+                <strong>iptal etmeniz</strong> önerilir.
+            </div>
+        }
+        <div class="alert alert-danger text-start small">
+            Randevu kaydı (varsa <strong>muayene notu</strong> ile birlikte) kalıcı olarak silinir ve raporlardan çıkar. Bu işlem geri alınamaz.
+        </div>
+        <form asp-action="Delete" method="post" class="d-flex justify-content-center gap-2 mt-3">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Kalıcı Olarak Sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-success">Vazgeç</a>
+        </form>
+    </div>
+</div>
