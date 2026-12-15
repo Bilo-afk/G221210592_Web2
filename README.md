@@ -326,6 +326,12 @@ Claude Desktop / Claude Code gibi bir MCP istemcisine eklemek için:
 | ![Ana sayfa hizmetler](docs/ana-sayfa-hizmetler.jpg) | ![Giriş](docs/giris.jpg) |
 | ![Kayıt](docs/kayit.jpg) | ![Yönetim paneli](docs/admin-panel.jpg) |
 | ![Kullanıcılar](docs/admin-kullanicilar.jpg) | ![Yönetici ekle](docs/admin-yonetici-ekle.jpg) |
+| ![Randevu detayı (düzenle / iptal)](docs/randevu-detay.jpg) | ![Randevuyu düzenle](docs/randevu-duzenle.jpg) |
+| ![Muayene notu](docs/muayene-notu.jpg) | ![Hayvan fotoğrafı yükleme](docs/hayvan-duzenle.jpg) |
+| ![MCP anahtarı](docs/mcp-anahtari.jpg) | |
+
+> Ekran görüntüleri veritabanının bir kopyasından alınmıştır; kopyada gerçek kişilere ait olabilecek ad, e-posta ve telefonlar
+> kurgusal değerlerle değiştirilmiştir.
 
 **Ana sayfa:** Üst bölümde (hero) yedi evcil hayvan fotoğrafından oluşan, üst üste duran ve birkaç saniyede bir
 kendiliğinden dönen bir fotoğraf destesi bulunur (tıklanınca sıradakine geçer, fare üzerindeyken durur).
