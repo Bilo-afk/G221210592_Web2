@@ -13,7 +13,7 @@
                 <div class="text-muted small">Bilgiler randevu ve aşı takibinde veterinerinize yardımcı olur.</div>
             </div>
         </div>
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
             @if (sahipler != null)
             {
                 <div class="mb-3 p-3 rounded-3" style="background:var(--vk-brand-50);border:1px solid var(--vk-brand-light)">

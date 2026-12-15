@@ -37,6 +37,16 @@ public class Hayvan
     [Display(Name = "Notlar")]
     public string? Notlar { get; set; }
 
+    /// <summary>
+    /// Yüklenen fotoğrafın site içi yolu (ör. /uploads/hayvanlar/....jpg). Formdan doğrudan bağlanmaz;
+    /// dosya FotografServisi ile doğrulanıp kaydedildikten sonra controller tarafından atanır.
+    /// Boşsa kedi/köpek için hazır fotoğraf, diğer türlerde emoji gösterilir.
+    /// </summary>
+    [StringLength(200)]
+    [ValidateNever]
+    [Display(Name = "Fotoğraf")]
+    public string? FotoYolu { get; set; }
+
     /// <summary>Sahibinin kullanıcı Id'si (Identity, "Üye" rolü).</summary>
     [Display(Name = "Sahibi")]
     [ValidateNever] // formdan gelmez; controller giriş yapan kullanıcıdan atar

@@ -6,13 +6,13 @@
 <div class="card vk-form-card">
     <div class="card-body">
         <div class="vk-form-head">
-            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "")' />
+            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "", Model.FotoYolu)' />
             <div>
                 <h1 class="h4 mb-0">Hayvan Düzenle</h1>
                 <div class="text-muted small">@Model.Ad</div>
             </div>
         </div>
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="Id" />
             <partial name="_Form" model="Model" />
             <div class="vk-form-actions">

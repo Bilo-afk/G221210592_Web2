@@ -3,13 +3,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
 [Authorize]
 public class HayvanlarController : KlinikController
 {
-    public HayvanlarController(AppDbContext db) : base(db) { }
+    private readonly FotografServisi _foto;
+
+    public HayvanlarController(AppDbContext db, FotografServisi foto) : base(db) => _foto = foto;
+
+    /// <summary>İsteğe bağlı fotoğrafı doğrular; hata varsa ModelState'e "foto" alanı için ekler.</summary>
+    private async Task FotografiDogrulaAsync(IFormFile? foto)
+    {
+        if (foto is null) return;
+        var hata = await FotografServisi.DogrulaAsync(foto);
+        if (hata is not null) ModelState.AddModelError("foto", hata);
+    }
 
     /// <summary>Üye kendi hayvanlarını, admin ve veterinerler tüm hayvanları görür.</summary>
     public async Task<IActionResult> Index(string? arama)
@@ -54,13 +65,15 @@ public class HayvanlarController : KlinikController
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
-    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,Cinsiyet,DogumTarihi,Kilo,Notlar")] Hayvan hayvan, string? sahipId)
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,Cinsiyet,DogumTarihi,Kilo,Notlar")] Hayvan hayvan, string? sahipId, IFormFile? foto)
     {
         // Üye her zaman kendisi adına ekler; admin bir üye seçebilir.
         hayvan.SahipId = AdminMi && !string.IsNullOrEmpty(sahipId) ? sahipId : KullaniciId;
         if (AdminMi && !await Db.Users.AnyAsync(u => u.Id == hayvan.SahipId))
             ModelState.AddModelError("sahipId", "Geçerli bir sahip seçiniz.");
         DogumTarihiniDogrula(hayvan);
+        await FotografiDogrulaAsync(foto);
 
         if (!ModelState.IsValid)
         {
@@ -68,6 +81,7 @@ public class HayvanlarController : KlinikController
             return View(hayvan);
         }
 
+        if (foto is not null) hayvan.FotoYolu = await _foto.KaydetAsync(foto);
         Db.Hayvanlar.Add(hayvan);
         await Db.SaveChangesAsync();
         Basari($"{hayvan.Ad} kaydedildi.");
@@ -83,7 +97,9 @@ public class HayvanlarController : KlinikController
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,Cinsiyet,DogumTarihi,Kilo,Notlar")] Hayvan model)
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,Cinsiyet,DogumTarihi,Kilo,Notlar")] Hayvan model,
+        IFormFile? foto, bool fotoKaldir = false)
     {
         if (id != model.Id) return BadRequest();
         var hayvan = await Db.Hayvanlar.FindAsync(id);
@@ -91,7 +107,19 @@ public class HayvanlarController : KlinikController
         if (!HayvaniDuzenleyebilir(hayvan)) return Forbid();
 
         DogumTarihiniDogrula(model);
-        if (!ModelState.IsValid) return View(model);
+        await FotografiDogrulaAsync(foto);
+        if (!ModelState.IsValid)
+        {
+            model.FotoYolu = hayvan.FotoYolu; // formda mevcut fotoğraf görünmeye devam etsin
+            return View(model);
+        }
+
+        // Yeni fotoğraf eskisinin yerine geçer; "kaldır" işaretliyse hazır görsele dönülür.
+        if (foto is not null || fotoKaldir)
+        {
+            _foto.Sil(hayvan.FotoYolu);
+            hayvan.FotoYolu = foto is not null ? await _foto.KaydetAsync(foto) : null;
+        }
 
         hayvan.Ad = model.Ad;
         hayvan.Tur = model.Tur;
@@ -132,6 +160,7 @@ public class HayvanlarController : KlinikController
 
         Db.Hayvanlar.Remove(hayvan); // aşı kayıtları ve geçmiş randevular da silinir (cascade)
         await Db.SaveChangesAsync();
+        _foto.Sil(hayvan.FotoYolu);
         Basari($"{hayvan.Ad} silindi.");
         return RedirectToAction(nameof(Index));
     }

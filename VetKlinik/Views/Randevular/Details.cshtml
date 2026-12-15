@@ -57,7 +57,7 @@
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@Model.HayvanId" class="d-flex align-items-center gap-3 p-3 rounded-3 border text-decoration-none text-body h-100 card-hover">
-                            <partial name="_HayvanAvatar" model='(Model.HayvanId, Model.Hayvan?.Tur, "")' />
+                            <partial name="_HayvanAvatar" model='(Model.HayvanId, Model.Hayvan?.Tur, "", Model.Hayvan?.FotoYolu)' />
                             <span>
                                 <span class="small text-muted d-block">Hasta</span>
                                 <span class="fw-bold d-block">@Model.Hayvan?.Ad</span>

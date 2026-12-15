@@ -67,7 +67,7 @@ else
                         <tr>
                             <td>
                                 <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@a.HayvanId" class="d-flex align-items-center gap-2 text-decoration-none text-body">
-                                    <partial name="_HayvanAvatar" model='(a.HayvanId, a.Hayvan?.Tur, "sm")' />
+                                    <partial name="_HayvanAvatar" model='(a.HayvanId, a.Hayvan?.Tur, "sm", a.Hayvan?.FotoYolu)' />
                                     <span><span class="fw-semibold d-block">@a.Hayvan?.Ad</span><span class="small text-muted">@a.Hayvan?.Tur</span></span>
                                 </a>
                             </td>

@@ -85,7 +85,7 @@
                                     <tr>
                                         <td class="saat">@r.BaslangicZamani.ToString("HH:mm")</td>
                                         <td>
-                                            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="fw-semibold text-body text-decoration-none d-inline-flex align-items-center gap-2"><partial name="_HayvanAvatar" model='(r.HayvanId, r.Hayvan?.Tur, "xs")' />@r.Hayvan?.Ad</a>
+                                            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="fw-semibold text-body text-decoration-none d-inline-flex align-items-center gap-2"><partial name="_HayvanAvatar" model='(r.HayvanId, r.Hayvan?.Tur, "xs", r.Hayvan?.FotoYolu)' />@r.Hayvan?.Ad</a>
                                             <div class="small text-muted">@r.Hayvan?.Sahip?.AdSoyad</div>
                                         </td>
                                         <td>@r.Hizmet?.Ad</td>

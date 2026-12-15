@@ -21,7 +21,7 @@
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card vk-profile mb-4">
-            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "lg")' />
+            <partial name="_HayvanAvatar" model='(Model.Id, Model.Tur, "lg", Model.FotoYolu)' />
             <h1>@Model.Ad</h1>
             <div class="text-muted mb-3">@Model.Tur@(string.IsNullOrEmpty(Model.Irk) ? "" : " · " + Model.Irk)</div>
             <div class="row g-2 mb-3">

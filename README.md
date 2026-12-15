@@ -2,7 +2,7 @@
 
 - **Öğrenci Numarası:** G221210592
 - **Adı Soyadı:** Belal Alhamid
-- **Ders Grubu:** _(eklenecek)_
+- **Ders Grubu:** A
 - **GitHub:** https://github.com/Bilo-afk/G221210592_Web2
 
 ## Proje Hakkında
@@ -13,6 +13,7 @@ Sakarya Üniversitesi Web Programlama dersi kapsamında ASP.NET Core MVC (.NET 1
 - Klinik **hizmetleri** (muayene, aşı, kısırlaştırma, diş temizliği vb.) **süre** ve **ücret** bilgisiyle tanımlanır.
 - **Veteriner hekimler**, uzmanlık alanları, verdikleri hizmetler ve haftalık **çalışma saatleri (müsaitlik)** yönetilir.
 - **Üyeler** (hayvan sahipleri) birden fazla **evcil hayvan** kaydeder; her hayvanın **aşı geçmişi** ve muayene geçmişi tutulur.
+  Hayvana isteğe bağlı **fotoğraf** yüklenebilir.
 - **Randevu** alınırken veterinerin mesai saatleri ve **çakışma kontrolü** yapılır; randevu **"Bekliyor"** durumunda oluşur,
   veteriner/admin tarafından **onaylanır** veya **reddedilir**.
 - **REST API** (LINQ sorguları, DTO) ile raporlama yapılır; rapor ekranı bu API'yi jQuery + Chart.js ile kullanır.
@@ -99,6 +100,7 @@ erDiagram
         enum Cinsiyet
         date DogumTarihi
         double Kilo
+        string FotoYolu "isteğe bağlı"
         string SahipId FK
     }
     VETERINER {
@@ -166,7 +168,7 @@ Veteriner 0..1 ── 1 Kullanici  (Veteriner rolündeki giriş hesabı)
 | Hizmetler | Ad, Aciklama, SureDakika, Ucret, Aktif |
 | Veterinerler | Ad, Soyad, UzmanlikAlani, Telefon, Email, KullaniciId, Aktif |
 | CalismaSaatleri | VeterinerId, Gun, BaslangicSaati, BitisSaati |
-| Hayvanlar | Ad, Tur, Irk, Cinsiyet, DogumTarihi, Kilo, Notlar, SahipId |
+| Hayvanlar | Ad, Tur, Irk, Cinsiyet, DogumTarihi, Kilo, Notlar, FotoYolu, SahipId |
 | AsiKayitlari | HayvanId, AsiAdi, UygulamaTarihi, SonrakiDozTarihi, VeterinerId |
 | Randevular | HayvanId, VeterinerId, HizmetId, BaslangicZamani, BitisZamani, Ucret, Durum, Notlar, MuayeneNotu, MuayeneNotuTarihi |
 | AspNetUsers (Kullanici) | Ad, Soyad, Email, KayitTarihi, McpAnahtarHash, McpAnahtarTarihi (+ Identity alanları) |
@@ -346,7 +348,14 @@ renk değişir. Sayfa kaydırıldığında üst menünün altında ince bir göl
 **Giriş / kayıt sayfaları:** Sol paneldeki arka plan gerçek bir kedi fotoğrafıdır; metnin okunması için üzerine
 koyu yeşil bir örtü uygulanır (`Views/Hesap/_AuthYanPanel.cshtml`, `site.css`).
 
-**Hayvan fotoğrafları:** Kedi ve köpek kayıtlarında emoji yerine temsili bir fotoğraf gösterilir (hayvan kartları,
+**Hayvan fotoğrafı yükleme:** Hayvan ekleme/düzenleme formunda isteğe bağlı fotoğraf yüklenebilir (JPG, PNG veya WEBP,
+en fazla 2 MB). Seçilen fotoğraf kaydetmeden önce önizlenir. Sunucuda `Services/FotografServisi.cs` boyutu, uzantıyı ve
+dosyanın ilk baytlarını (gerçekten JPEG/PNG/WEBP mi) kontrol eder; uzantısı değiştirilmiş dosyalar reddedilir. Dosya,
+kullanıcının verdiği ad yerine rastgele bir adla `wwwroot/uploads/hayvanlar/` klasörüne kaydedilir (klasör `.gitignore`'da)
+ve yolu `Hayvan.FotoYolu` alanında tutulur. Yeni fotoğraf yüklenince, fotoğraf kaldırılınca veya hayvan silinince eski dosya
+da silinir. Yüklenen fotoğraf hayvanın göründüğü her yerde (kartlar, detay, randevu ve aşı listeleri, yönetim paneli) kullanılır.
+
+**Hayvan fotoğrafları:** Fotoğraf yüklenmemiş kedi ve köpek kayıtlarında emoji yerine temsili bir fotoğraf gösterilir (hayvan kartları,
 hayvan detayı, randevu alma ve randevu detayı); aynı türdeki hayvanlar Id'ye göre farklı fotoğraf alır
 (`EnumExtensions.TurGorseli`, `Views/Shared/_HayvanAvatar.cshtml`). Diğer türlerde emoji kullanılmaya devam eder.
 "Randevu Al" ve "Veterinerler" sayfa başlıklarının yanında küçük bir fotoğraf şeridi, boş liste ve hata sayfalarında ise

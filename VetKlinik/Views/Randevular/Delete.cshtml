@@ -6,7 +6,7 @@
 
 <div class="card vk-form-card" style="max-width: 560px">
     <div class="card-body text-center">
-        <partial name="_HayvanAvatar" model='(Model.HayvanId, Model.Hayvan?.Tur, "lg")' />
+        <partial name="_HayvanAvatar" model='(Model.HayvanId, Model.Hayvan?.Tur, "lg", Model.Hayvan?.FotoYolu)' />
         <h1 class="h4">#@Model.Id numaralı randevu silinsin mi?</h1>
         <p class="text-muted mb-1">@Model.Hayvan?.Ad · @Model.Hizmet?.Ad · Vet. Hek. @Model.Veteriner?.AdSoyad</p>
         <p class="text-muted">@Model.BaslangicZamani.ToString("dd MMMM yyyy dddd, HH:mm") · <span class="badge bg-@Model.Durum.RozetRengi()">@Model.Durum.Goster()</span></p>

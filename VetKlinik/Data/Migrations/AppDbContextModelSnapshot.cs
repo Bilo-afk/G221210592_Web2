@@ -238,6 +238,10 @@ namespace VetKlinik.Data.Migrations
                     b.Property<DateOnly?>("DogumTarihi")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FotoYolu")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Irk")
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");

@@ -1,7 +1,8 @@
-@model (int Id, string? Tur, string Sinif)
-@* Hayvan simgesi: kedi/köpek için yuvarlatılmış fotoğraf, diğer türlerde emoji. Sinif: "" veya "lg" *@
+@model (int Id, string? Tur, string Sinif, string? Foto)
+@* Hayvan simgesi: yüklenen fotoğraf varsa o; yoksa kedi/köpek için hazır fotoğraf, diğer türlerde emoji.
+   Sinif: "", "lg", "sm" veya "xs" *@
 @{
-    var gorsel = EnumExtensions.TurGorseli(Model.Tur, Model.Id);
+    var gorsel = Model.Foto ?? EnumExtensions.TurGorseli(Model.Tur, Model.Id);
 }
 @if (gorsel is not null)
 {

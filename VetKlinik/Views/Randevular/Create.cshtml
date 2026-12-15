@@ -55,7 +55,7 @@
                                 <label class="vk-choice">
                                     <input type="radio" name="HayvanId" value="@h.Id" data-ad="@h.Ad" @(Model.HayvanId == h.Id || hayvanlar.Count == 1 ? "checked" : "") />
                                     <span class="icerik">
-                                        <partial name="_HayvanAvatar" model='(h.Id, h.Tur, "")' />
+                                        <partial name="_HayvanAvatar" model='(h.Id, h.Tur, "", h.FotoYolu)' />
                                         <span class="min-w-0">
                                             <span class="baslik d-block text-truncate">@h.Ad</span>
                                             <span class="alt d-block text-truncate">@(admin ? h.Sahip?.AdSoyad : $"{h.Tur} · {h.Yas}")</span>

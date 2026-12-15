@@ -54,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddSingleton<FotografServisi>(); // hayvan fotoğrafı yükleme (wwwroot/uploads/hayvanlar)
 builder.Services.AddHttpContextAccessor(); // MCP araçları çağıran kullanıcıyı buradan okur
 builder.Services.AddControllersWithViews();
 

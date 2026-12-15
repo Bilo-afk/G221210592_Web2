@@ -63,7 +63,7 @@ else
                 <div class="card card-hover h-100">
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <partial name="_HayvanAvatar" model='(h.Id, h.Tur, "")' />
+                            <partial name="_HayvanAvatar" model='(h.Id, h.Tur, "", h.FotoYolu)' />
                             <div class="flex-grow-1 min-w-0">
                                 <a asp-action="Details" asp-route-id="@h.Id" class="h5 fw-bold mb-0 d-block text-decoration-none text-body text-truncate stretched-link">@h.Ad</a>
                                 <div class="small text-muted text-truncate">@h.Tur@(string.IsNullOrEmpty(h.Irk) ? "" : " · " + h.Irk)</div>
