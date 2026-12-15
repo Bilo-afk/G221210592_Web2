@@ -69,6 +69,86 @@ oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel ar
 
 ## Veritabanı Modeli
 
+ER diyagramı (GitHub üzerinde Mermaid ile çizilir):
+
+```mermaid
+erDiagram
+    KULLANICI ||--o{ HAYVAN : "sahibidir"
+    KULLANICI |o--o| VETERINER : "giriş hesabı"
+    HAYVAN ||--o{ RANDEVU : "alır"
+    HAYVAN ||--o{ ASI_KAYDI : "aşı geçmişi"
+    VETERINER ||--o{ RANDEVU : "muayene eder"
+    VETERINER |o--o{ ASI_KAYDI : "uygular"
+    VETERINER ||--o{ CALISMA_SAATI : "mesai"
+    VETERINER }o--o{ HIZMET : "verir (VeterinerHizmetleri)"
+    HIZMET ||--o{ RANDEVU : "için"
+
+    KULLANICI {
+        string Id PK
+        string Ad
+        string Soyad
+        string Email
+        datetime KayitTarihi
+        string McpAnahtarHash "SHA-256, benzersiz"
+    }
+    HAYVAN {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk
+        enum Cinsiyet
+        date DogumTarihi
+        double Kilo
+        string SahipId FK
+    }
+    VETERINER {
+        int Id PK
+        string Ad
+        string Soyad
+        string UzmanlikAlani
+        string Telefon
+        string Email
+        string KullaniciId FK "benzersiz"
+        bool Aktif
+    }
+    HIZMET {
+        int Id PK
+        string Ad
+        int SureDakika
+        decimal Ucret
+        bool Aktif
+    }
+    CALISMA_SAATI {
+        int Id PK
+        int VeterinerId FK
+        enum Gun
+        time BaslangicSaati
+        time BitisSaati
+    }
+    RANDEVU {
+        int Id PK
+        int HayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime BaslangicZamani
+        datetime BitisZamani
+        decimal Ucret
+        enum Durum
+        string Notlar
+        string MuayeneNotu
+    }
+    ASI_KAYDI {
+        int Id PK
+        int HayvanId FK
+        string AsiAdi
+        date UygulamaTarihi
+        date SonrakiDozTarihi
+        int VeterinerId FK "isteğe bağlı"
+    }
+```
+
+Metin özeti:
+
 ```
 Kullanici (IdentityUser) 1 ──< Hayvan 1 ──< AsiKaydi >── 0..1 Veteriner
                                   │
@@ -88,7 +168,8 @@ Veteriner 0..1 ── 1 Kullanici  (Veteriner rolündeki giriş hesabı)
 | CalismaSaatleri | VeterinerId, Gun, BaslangicSaati, BitisSaati |
 | Hayvanlar | Ad, Tur, Irk, Cinsiyet, DogumTarihi, Kilo, Notlar, SahipId |
 | AsiKayitlari | HayvanId, AsiAdi, UygulamaTarihi, SonrakiDozTarihi, VeterinerId |
-| Randevular | HayvanId, VeterinerId, HizmetId, BaslangicZamani, BitisZamani, Ucret, Durum, Notlar |
+| Randevular | HayvanId, VeterinerId, HizmetId, BaslangicZamani, BitisZamani, Ucret, Durum, Notlar, MuayeneNotu, MuayeneNotuTarihi |
+| AspNetUsers (Kullanici) | Ad, Soyad, Email, KayitTarihi, McpAnahtarHash, McpAnahtarTarihi (+ Identity alanları) |
 
 **Randevu durumları:** Bekliyor → Onaylandı → Tamamlandı; Bekliyor → Reddedildi; Bekliyor/Onaylandı → İptal Edildi.
 
