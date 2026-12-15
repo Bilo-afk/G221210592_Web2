@@ -104,6 +104,8 @@ Tüm uçlar JSON döndürür; entity yerine **DTO** (`Dtos/`) kullanılır, sorg
 |---|---|---|---|
 | GET | `/api/hizmetler` | Aktif hizmetler | Herkes |
 | GET | `/api/veterinerler?hizmetId=1` | Veterinerler (hizmete göre filtre) | Herkes |
+| POST | `/api/randevular` | Randevu talebi oluşturur → **201 Created** + `Location` (örnek aşağıda) | Üye (kendi hayvanı), Admin |
+| GET | `/api/randevular/{id}` | Tek randevu | Sahibi, randevunun veterineri, Admin |
 | GET | `/api/veterinerler/{id}/musait-saatler?hizmetId=1&tarih=2026-12-10` | Boş randevu saatleri (isteğe bağlı `haricRandevuId`: düzenlenen randevunun kendi saati boş sayılır) | Herkes |
 | GET | `/api/raporlar/ozet` | Genel sayılar, durum dağılımı, ciro | Admin |
 | GET | `/api/raporlar/veteriner-performans?baslangic=&bitis=` | Veteriner bazında randevu ve ciro | Admin |
@@ -112,6 +114,59 @@ Tüm uçlar JSON döndürür; entity yerine **DTO** (`Dtos/`) kullanılır, sorg
 | GET | `/api/raporlar/tur-dagilimi` | Hayvan türlerine göre dağılım | Admin |
 | GET | `/api/raporlar/yaklasan-asilar?gun=30` | Dozu yaklaşan/geciken aşılar | Admin |
 | GET | `/api/raporlar/randevular?durum=&veterinerId=&baslangic=&bitis=` | Filtreli randevu listesi | Admin |
+
+**Yanıt kodları:** `200` başarılı okuma, `201` oluşturuldu, `400` doğrulama hatası veya iş kuralı (çakışma, mesai dışı,
+geçmiş tarih), `401` giriş yapılmamış, `403` yetkisiz (başkasının hayvanı, veteriner hesabı), `404` kayıt yok,
+`415` JSON dışı gövde. Randevu uçları oturum çereziyle çalışır; giriş yaptıktan sonra tarayıcıdan denenebilir.
+
+**Örnek — randevu oluşturma** (üye olarak giriş yaptıktan sonra, ör. tarayıcı konsolundan):
+
+```js
+await fetch('/api/randevular', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ hayvanId: 1, veterinerId: 1, hizmetId: 1, baslangic: '2026-12-16T09:30', notlar: 'API ile oluşturuldu' })
+});
+```
+
+Yanıt: `201 Created`, `Location: /api/randevular/12`
+
+```json
+{
+  "id": 12,
+  "hayvan": "Pamuk",
+  "tur": "Kedi",
+  "sahip": "Ali Çelik",
+  "veteriner": "Ayşe Yılmaz",
+  "hizmet": "Genel Muayene",
+  "baslangic": "2026-12-16T09:30:00",
+  "bitis": "2026-12-16T10:00:00",
+  "ucret": 500,
+  "durum": "Bekliyor"
+}
+```
+
+Aynı saate ikinci istek: `400 Bad Request`
+
+```json
+{ "hata": "Ayşe Yılmaz bu saatte dolu (09:30-10:00 arası başka bir randevusu var)." }
+```
+
+Eksik alan (`{"hayvanId": 1}`): `400 Bad Request` (ValidationProblem)
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "HizmetId": ["hizmetId zorunludur."],
+    "VeterinerId": ["veterinerId zorunludur."],
+    "Baslangic": ["baslangic zorunludur (ör. 2026-12-21T10:00)."]
+  }
+}
+```
+
+Başka bir üyenin hayvanı için: `403 Forbidden` → `{ "hata": "Yalnızca kendi hayvanınız için randevu oluşturabilirsiniz." }`
 
 ## MCP Sunucusu
 
