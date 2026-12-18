@@ -43,12 +43,8 @@ oluşturulur ve örnek verilerle doldurulur. Migration komutları için yerel ar
 
 ### Hazır hesaplar
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Admin | g221210592@sakarya.edu.tr | sau |
-| Veteriner | ayse.yilmaz@vetklinik.com | vet123 |
-| Veteriner | mehmet.demir@vetklinik.com | vet123 |
-| Üye | uye@vetklinik.com | uye123 |
+İlk çalıştırmada `Data/DbSeeder.cs` her rol için (Admin, Veteriner, Üye) birer örnek hesap oluşturur.
+Güvenlik nedeniyle e-posta ve şifre bilgileri bu dosyada paylaşılmaz.
 
 ## Roller ve Yetkiler
 
